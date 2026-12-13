@@ -1,0 +1,2 @@
+namespace: kube-system
+autoSync: false # CNI: review the diff, then sync manually

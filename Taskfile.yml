@@ -1,0 +1,44 @@
+version: "3"
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  spell:
+    desc: Spell-check docs and manifests with cspell (add words to .cspell/project-words.txt)
+    cmds:
+      - cspell --no-progress --config cspell.config.yaml
+
+  helm:deps:
+    desc: Resolve wrapper chart dependencies and write Chart.lock (commit it)
+    cmds:
+      - helm dependency update kubernetes/infra/network/cilium
+
+  bootstrap:cluster:
+    desc: Install Gateway API CRDs, Cilium and Argo CD, then apply the root app
+    dir: bootstrap
+    cmds:
+      - helmfile sync
+      - kubectl apply -f ../kubernetes/argocd/root-app.yaml
+
+  talos:upgrade:
+    desc: "Upgrade Talos. Usage: task talos:upgrade NODE=10.0.0.50 IMAGE=factory.talos.dev/metal-installer/<ID>:<VER>"
+    requires:
+      vars: [NODE, IMAGE]
+    cmds:
+      - talosctl -n {{.NODE}} etcd snapshot etcd-backup.db
+      - talosctl -n {{.NODE}} upgrade --image {{.IMAGE}} --drain=false
+
+  seal:
+    desc: "Seal a secret. Usage: task seal -- secret.yaml > sealed-secret.yaml"
+    cmds:
+      - kubeseal --format yaml < {{.CLI_ARGS}}
+
+  tf:plan:
+    desc: "Terraform plan. Usage: task tf:plan DIR=cloudflare"
+    requires:
+      vars: [DIR]
+    dir: terraform/{{.DIR}}
+    cmds:
+      - sops exec-env secrets.sops.env 'terraform plan'

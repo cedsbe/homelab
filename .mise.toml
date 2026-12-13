@@ -1,0 +1,18 @@
+[tools]
+# Pin exact versions, then run `mise lock`.
+age = "latest"
+argocd = "latest"
+cspell = "latest"
+helm = "latest"
+helmfile = "latest"
+kubectl = "latest"
+kubeseal = "latest"
+sops = "latest"
+talosctl = "latest"
+task = "latest"
+terraform = "latest"
+
+[env]
+SOPS_AGE_KEY_FILE = "{{config_root}}/.age/keys.txt"
+KUBECONFIG = "{{config_root}}/.kube/config"
+TALOSCONFIG = "{{config_root}}/.talos/talosconfig"

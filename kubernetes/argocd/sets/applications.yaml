@@ -1,0 +1,46 @@
+# One rule for everything: every folder kubernetes/{infra,apps}/<group>/<app>/ that contains an
+# app.yaml becomes an Argo CD app. Argo CD detects the format (Chart.yaml = Helm, kustomization.yaml = Kustomize).
+#
+# app.yaml fields (all required):
+#   namespace: target namespace
+#   autoSync: true | false   (false = manual sync, for risky apps like the CNI)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: applications
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  # Lets you test a branch with: argocd app set <app> --revision <branch>
+  ignoreApplicationDifferences:
+    - jsonPointers: [/spec/source/targetRevision]
+  generators:
+    - git:
+        repoURL: https://github.com/cedsbe/homelab.git
+        revision: main
+        files:
+          - path: kubernetes/infra/*/*/app.yaml
+          - path: kubernetes/apps/*/*/app.yaml
+  template:
+    metadata:
+      name: "{{.path.basename}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/cedsbe/homelab.git
+        targetRevision: main
+        path: "{{.path.path}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.namespace}}"
+      syncPolicy:
+        syncOptions: [CreateNamespace=true, ServerSideApply=true]
+  templatePatch: |
+    {{- if .autoSync }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}

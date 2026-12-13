@@ -1,0 +1,11 @@
+# Needed for Metrics Server: kubelet serving certs go through the CSR API
+machine:
+  kubelet:
+    extraArgs:
+      rotate-server-certificates: "true"
+    extraMounts:
+      # OpenEBS hostpath
+      - destination: /var/openebs/local
+        type: bind
+        source: /var/openebs/local
+        options: [bind, rshared, rw]

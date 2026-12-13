@@ -1,0 +1,19 @@
+# TODO: replace repoURL with your new repo
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/cedsbe/homelab.git
+    targetRevision: main
+    path: kubernetes/argocd/sets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

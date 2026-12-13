@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json
+version: "0.2"
+language: en
+dictionaries:
+  - project-words
+dictionaryDefinitions:
+  - name: project-words
+    path: ./.cspell/project-words.txt
+    addWords: true
+files:
+  - "**/*.{md,yaml,yml,toml,json,tf,hcl}"
+ignorePaths:
+  - .age/
+  - .git/
+  - .mise/
+  - .task/
+  - .terraform/
+  - "**/charts/*.tgz"
+  - "**/Chart.lock"
+  - mise.lock
+  - "**/*.sops.*"

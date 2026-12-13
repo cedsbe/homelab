@@ -1,0 +1,17 @@
+# secrets (encrypted *.sops.* files ARE committed)
+*.agekey
+keys.txt
+.env
+*.dec.*
+kubeconfig
+talosconfig
+secrets.yaml
+# terraform
+.terraform/
+*.tfstate*
+# misc
+.DS_Store
+.task/
+
+# local context notes, not for the repo
+PRIVATE-CONTEXT.md

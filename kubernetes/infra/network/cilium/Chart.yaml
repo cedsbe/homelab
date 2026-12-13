@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cilium
+version: 0.0.0 # wrapper chart, not published
+dependencies:
+  - name: cilium
+    version: 1.20.* # then run: task helm:deps (writes Chart.lock, commit it)
+    repository: https://helm.cilium.io
