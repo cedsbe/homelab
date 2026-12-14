@@ -45,3 +45,9 @@ errexit
 pipefail
 nvme
 topf
+conv
+diskutil
+esac
+lnpo
+MOUNTPOINT
+rdisk

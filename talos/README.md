@@ -16,6 +16,14 @@ Patches use the multi-document format of Talos 1.14. Do not mix in the old `mach
 
 `task talos:iso` registers the schematic, writes its ID to `schematic.id` (commit it) and downloads the ISO to `out/`.
 
+To write it to a USB stick, find the stick (`diskutil list external physical` on macOS, `lsblk` on Linux), then:
+
+```bash
+task talos:usb DISK=/dev/diskN
+```
+
+**The stick is erased.** The task only accepts a whole external disk and asks for confirmation.
+
 ## Install
 
 1. Boot the node from the ISO. It starts in maintenance mode and shows its IP address.

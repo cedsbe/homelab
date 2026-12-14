@@ -3,6 +3,7 @@ version: "3"
 vars:
   # Keep in step with talosctl in mise.lock
   TALOS_VERSION: v1.14.8
+  TALOS_ISO: talos/out/talos-{{.TALOS_VERSION}}-metal-amd64.iso
 
 tasks:
   default:
@@ -28,18 +29,66 @@ tasks:
 
   talos:iso:
     desc: Register talos/schematic.yaml with Image Factory, save the ID and download the ISO
-    vars:
-      ISO: talos/out/talos-{{.TALOS_VERSION}}-metal-amd64.iso
     set: [errexit, pipefail]
     cmds:
       - |
         id=$(curl -fsS -X POST --data-binary @talos/schematic.yaml https://factory.talos.dev/schematics | jq -er .id)
         echo "$id" > talos/schematic.id
         mkdir -p talos/out
-        curl -fL --retry 3 -o {{.ISO}}.part "https://factory.talos.dev/image/$id/{{.TALOS_VERSION}}/metal-amd64.iso"
-        mv {{.ISO}}.part {{.ISO}}
+        curl -fL --retry 3 -o {{.TALOS_ISO}}.part "https://factory.talos.dev/image/$id/{{.TALOS_VERSION}}/metal-amd64.iso"
+        mv {{.TALOS_ISO}}.part {{.TALOS_ISO}}
         echo "Schematic ID: $id"
-        echo "ISO: {{.ISO}}"
+        echo "ISO: {{.TALOS_ISO}}"
+
+  talos:usb:
+    desc: "Write the Talos ISO to a USB stick, erasing it. Usage: task talos:usb DISK=/dev/diskN (macOS) or /dev/sdX (Linux)"
+    silent: true
+    requires:
+      vars: [DISK]
+    preconditions:
+      - sh: test -f {{.TALOS_ISO}}
+        msg: "{{.TALOS_ISO}} not found, run: task talos:iso"
+    set: [errexit, pipefail]
+    cmds:
+      - |
+        disk={{shellQuote .DISK}}
+        refuse() { echo "Refusing: $disk $1" >&2; exit 1; }
+
+        # only accept a whole, external USB disk
+        case "$(uname)" in
+          Darwin)
+            info=$(diskutil info "$disk") || refuse "was not found"
+            echo "$info" | grep -qE 'Whole: +Yes' || refuse "is a partition, give the whole disk"
+            echo "$info" | grep -qE 'Device Location: +External' || refuse "is not an external disk"
+            diskutil list "$disk"
+            echo "$info" | grep -E 'Media Name|Disk Size|Protocol'
+            ;;
+          Linux)
+            test "$(lsblk -dno TYPE "$disk")" = disk || refuse "is not a whole disk"
+            test "$(lsblk -dno TRAN "$disk")" = usb || refuse "is not a USB disk"
+            lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINT "$disk"
+            ;;
+          *) refuse "cannot be checked on this system" ;;
+        esac
+
+        printf 'Everything on %s will be erased. Type yes to continue: ' "$disk"
+        read -r answer
+        test "$answer" = yes || refuse "was not confirmed"
+
+        case "$(uname)" in
+          Darwin)
+            diskutil unmountDisk "$disk"
+            # rdisk is the raw device, much faster than disk
+            sudo dd if={{.TALOS_ISO}} of="${disk/disk/rdisk}" bs=4194304 status=progress
+            sync
+            diskutil eject "$disk"
+            ;;
+          Linux)
+            lsblk -lnpo NAME,MOUNTPOINT "$disk" | awk '$2 {print $1}' | while read -r part; do sudo umount "$part"; done
+            sudo dd if={{.TALOS_ISO}} of="$disk" bs=4194304 conv=fsync status=progress
+            ;;
+        esac
+        echo "Done, the stick can be removed."
 
   talos:upgrade:
     desc: "Upgrade Talos. Usage: task talos:upgrade NODE=10.0.0.50 IMAGE=factory.talos.dev/metal-installer/<ID>:<VER>"
