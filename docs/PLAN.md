@@ -18,7 +18,6 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
 ## 2. Prepare the hardware
 
 - [ ] Confirm the M70q machine type, update the BIOS
-- [ ] Check whether Proxmox is installed (Talos wipes the disk)
 - [ ] Build the Talos ISO from `talos/schematic.yaml`, keep the schematic ID in Git
 - [ ] Write `talos/topf.yaml` following the topf docs (pin the topf version)
 - [ ] Apply config, bootstrap etcd, fetch kubeconfig
