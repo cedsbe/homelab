@@ -13,7 +13,7 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
   - [ ] NAS IP and NFS share path: `kubernetes/apps/media/jellyfin/deployment.yaml`
   - [ ] repo URL in `kubernetes/argocd/` files
 - [ ] Pin exact versions: Cilium, Argo CD chart, Jellyfin image
-- [ ] Commit, create the private `cedsbe/homelab` repo on GitHub, push
+- [x] Commit, create the public `cedsbe/homelab` repo on GitHub, push
 
 ## 2. Prepare the hardware
 
