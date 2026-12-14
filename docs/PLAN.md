@@ -33,8 +33,9 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
 
 Order matters: each item depends on the ones before it.
 
-- [ ] cert-manager and the Cloudflare ClusterIssuer (`cloudflare-cluster-issuer`)
-- [ ] Sealed Secrets
+- [ ] Sealed Secrets, then back up its sealing key outside the repo
+- [ ] cert-manager
+- [ ] Cloudflare API token as a SealedSecret (`Zone:DNS:Edit` and `Zone:Zone:Read` on `ghiot.ca`), then the ClusterIssuer (`cloudflare-cluster-issuer`)
 - [ ] OpenEBS hostpath
 - [ ] Metrics Server plus kubelet-serving-cert-approver (pin both versions)
 - [ ] arr stack: Prowlarr, Sonarr, Radarr, qBittorrent (shared `/data` mount, default-deny network policies)

@@ -7,7 +7,8 @@
 5. Edit the TODOs: IP pool and Gateway IP (`kubernetes/infra/network`), NFS server and path
    (`kubernetes/apps/media/jellyfin/deployment.yaml`), repo URL in `kubernetes/argocd`
 6. `task helm:deps`, then `task bootstrap:cluster`
-7. Add under `kubernetes/infra/`: cert-manager, sealed-secrets, openebs, metrics-server
+7. Add under `kubernetes/infra/`, in this order: sealed-secrets (back up its sealing key), cert-manager,
+   the Cloudflare token as a SealedSecret plus its ClusterIssuer, openebs, metrics-server
    (with kubelet-serving-cert-approver), then the arr apps
 
 ## Checks
