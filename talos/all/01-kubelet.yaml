@@ -1,0 +1,5 @@
+# Needed for Metrics Server: kubelet serving certs go through the CSR API
+apiVersion: v1alpha1
+kind: KubeletConfig
+extraArgs:
+  rotate-server-certificates: "true"

@@ -1,0 +1,6 @@
+# OpenEBS hostpath: a directory on the system disk, mounted at /var/mnt/openebs-local.
+# Talos makes it visible to the kubelet. Use that path as the OpenEBS basePath.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: openebs-local
+volumeType: directory

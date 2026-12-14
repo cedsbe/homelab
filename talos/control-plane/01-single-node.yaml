@@ -1,0 +1,10 @@
+# Single node: allow workloads on the control plane
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete
+labels:
+  # otherwise load balancers skip the only node
+  node.kubernetes.io/exclude-from-external-load-balancers:
+    $patch: delete

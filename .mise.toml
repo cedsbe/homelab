@@ -12,6 +12,7 @@ sops = "latest"
 talosctl = "latest"
 task = "latest"
 terraform = "latest"
+"github:postfinance/topf" = "0.6.2"
 
 [env]
 SOPS_AGE_KEY_FILE = "{{config_root}}/.age/keys.txt"

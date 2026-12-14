@@ -1,11 +1,45 @@
 # Talos
 
-Rendered with [topf](https://github.com/postfinance/topf) (pin the version, it is young).
-Create `topf.yaml` following the topf documentation, pointing at:
+Rendered with [topf](https://github.com/postfinance/topf), pinned in `.mise.toml`.
 
-- `schematic.yaml` (Image Factory schematic: `siderolabs/i915`, `siderolabs/intel-ucode`)
-- `patches/all/` and `patches/control-plane/`
+| Path | Content |
+|---|---|
+| `topf.yaml` | Cluster and node definition |
+| `schematic.yaml` | Image Factory schematic: `siderolabs/i915`, `siderolabs/intel-ucode` |
+| `all/` | Patches for every node |
+| `control-plane/` | Patches for control plane nodes |
+| `secrets.sops.yaml` | Cluster secrets, created by topf on first use, encrypted. Commit it. |
 
-`task talos:iso` registers the schematic, writes its ID to `schematic.id` (commit it) and downloads the ISO to `out/`. Fallback if topf misbehaves: `talosctl gen config` plus these patches.
+Patches use the multi-document format of Talos 1.14. Do not mix in the old `machine:` or `cluster:` fields.
 
-Before installing: update the M70q BIOS. Talos wipes the target disk.
+## ISO
+
+`task talos:iso` registers the schematic, writes its ID to `schematic.id` (commit it) and downloads the ISO to `out/`.
+
+## Install
+
+1. Boot the node from the ISO. It starts in maintenance mode and shows its IP address.
+2. Find the install disk. It is the internal one, not the USB stick:
+
+   ```bash
+   talosctl get disks --insecure -n <node-ip>
+   ```
+
+3. In `topf.yaml`, replace `NODE_IP` (twice) and `INSTALL_DISK` (for example `/dev/nvme0n1`).
+4. Apply and bootstrap, from this folder. **Talos takes over the install disk.**
+
+   ```bash
+   topf apply --auto-bootstrap
+   ```
+
+5. Fetch the client configs (the kubeconfig is only valid for 12 hours):
+
+   ```bash
+   mkdir -p ../.talos ../.kube
+   topf talosconfig > ../.talos/talosconfig
+   topf kubeconfig > ../.kube/config
+   ```
+
+The node stays `NotReady` until Cilium is installed with `task bootstrap:cluster`.
+
+Fallback if topf misbehaves: `talosctl gen config` plus these patches.
