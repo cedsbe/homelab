@@ -11,7 +11,7 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
   - [x] free IP range outside the DHCP range: `kubernetes/infra/network/lb-pool/ip-pool.yaml`
   - [x] Gateway IP: `kubernetes/infra/network/gateway/gw-internal.yaml`
   - [ ] NAS IP and NFS share path: `kubernetes/apps/media/jellyfin/deployment.yaml`
-  - [ ] repo URL in `kubernetes/argocd/` files
+  - [x] repo URL in `kubernetes/argocd/` files
 - [ ] Pin exact versions: Cilium, Argo CD chart, Jellyfin image
 - [x] Commit, create the public `cedsbe/homelab` repo on GitHub, push
 
