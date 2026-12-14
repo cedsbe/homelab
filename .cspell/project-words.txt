@@ -41,3 +41,5 @@ tuppr
 ucode
 xfinity
 zigbee
+errexit
+pipefail

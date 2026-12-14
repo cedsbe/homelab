@@ -1,5 +1,9 @@
 version: "3"
 
+vars:
+  # Keep in step with talosctl in mise.lock
+  TALOS_VERSION: v1.14.8
+
 tasks:
   default:
     cmds: [task --list]
@@ -21,6 +25,21 @@ tasks:
     cmds:
       - helmfile sync
       - kubectl apply -f ../kubernetes/argocd/root-app.yaml
+
+  talos:iso:
+    desc: Register talos/schematic.yaml with Image Factory, save the ID and download the ISO
+    vars:
+      ISO: talos/out/talos-{{.TALOS_VERSION}}-metal-amd64.iso
+    set: [errexit, pipefail]
+    cmds:
+      - |
+        id=$(curl -fsS -X POST --data-binary @talos/schematic.yaml https://factory.talos.dev/schematics | jq -er .id)
+        echo "$id" > talos/schematic.id
+        mkdir -p talos/out
+        curl -fL --retry 3 -o {{.ISO}}.part "https://factory.talos.dev/image/$id/{{.TALOS_VERSION}}/metal-amd64.iso"
+        mv {{.ISO}}.part {{.ISO}}
+        echo "Schematic ID: $id"
+        echo "ISO: {{.ISO}}"
 
   talos:upgrade:
     desc: "Upgrade Talos. Usage: task talos:upgrade NODE=10.0.0.50 IMAGE=factory.talos.dev/metal-installer/<ID>:<VER>"

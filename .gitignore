@@ -9,6 +9,9 @@ secrets.yaml
 # terraform
 .terraform/
 *.tfstate*
+# downloaded Talos images
+talos/out/
+
 # misc
 .DS_Store
 .task/
