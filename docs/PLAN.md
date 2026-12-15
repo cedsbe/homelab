@@ -10,21 +10,21 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
 - [x] Fill the placeholders:
   - [x] free IP range outside the DHCP range: `kubernetes/infra/network/lb-pool/ip-pool.yaml`
   - [x] Gateway IP: `kubernetes/infra/network/gateway/gw-internal.yaml`
-  - [ ] NAS IP and NFS share path: `kubernetes/apps/media/jellyfin/deployment.yaml`
+  - [x] NAS IP and NFS share path: `kubernetes/apps/media/jellyfin/deployment.yaml`
   - [x] repo URL in `kubernetes/argocd/` files
-- [ ] Pin exact versions: Cilium, Argo CD chart, Jellyfin image
+- [x] Pin exact versions: Cilium, Argo CD chart, Jellyfin image
 - [x] Commit, create the public `cedsbe/homelab` repo on GitHub, push
 
 ## 2. Prepare the hardware
 
-- [ ] Confirm the M70q machine type, update the BIOS
-- [ ] Build the Talos ISO from `talos/schematic.yaml`, keep the schematic ID in Git
-- [ ] Write `talos/topf.yaml` following the topf docs (pin the topf version)
+- [x] Confirm the M70q machine type, update the BIOS
+- [x] Build the Talos ISO from `talos/schematic.yaml`, keep the schematic ID in Git
+- [x] Write `talos/topf.yaml` following the topf docs (pin the topf version)
 - [ ] Apply config, bootstrap etcd, fetch kubeconfig
 
 ## 3. Network checks (Rogers Xfinity gateway)
 
-- [ ] Confirm subnet and DHCP range
+- [x] Confirm subnet and DHCP range
 - [ ] `nslookup jellyfin.k8s.ghiot.ca` returns the private Gateway IP (DNS rebinding protection)
 - [ ] Check Advanced Security does not block LAN traffic
 - [ ] Reserve a DHCP lease or static IP for the node
