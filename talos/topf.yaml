@@ -1,8 +1,8 @@
 # Cluster definition for topf: https://postfinance.github.io/topf/main/configuration/
 # Patches are picked up from all/, control-plane/ and node/<host>/ next to this file.
 clusterName: homelab
-# Replace NODE_IP (here and under nodes) with the node's reserved address
-clusterEndpoint: https://NODE_IP:6443
+# The node's static address (networkAddress below)
+clusterEndpoint: https://10.0.0.128:6443
 
 # Keep talosVersion in step with TALOS_VERSION in Taskfile.yml and talosctl in mise.lock
 talosVersion: 1.14.8
@@ -14,8 +14,11 @@ secretsPath: secrets.sops.yaml
 
 nodes:
   - host: m70q
-    ip: NODE_IP
+    # Where topf reaches the node: the DHCP address for the first apply, then 10.0.0.128
+    ip: 10.0.0.128
     role: control-plane
     data:
-      # Replace with the internal disk, e.g. /dev/nvme0n1. Talos wipes it.
-      installDisk: INSTALL_DISK
+      networkInterface: eno2
+      networkAddress: 10.0.0.128/24
+      networkGateway: 10.0.0.1
+      installDisk: /dev/nvme0n1

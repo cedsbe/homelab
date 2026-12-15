@@ -1,0 +1,6 @@
+# Cloudflare resolvers: with a static address the node gets none from DHCP
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 1.1.1.1
+  - address: 1.0.0.1

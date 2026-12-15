@@ -33,12 +33,20 @@ task talos:usb DISK=/dev/diskN
    talosctl get disks --insecure -n <node-ip>
    ```
 
-3. In `topf.yaml`, replace `NODE_IP` (twice) and `INSTALL_DISK` (for example `/dev/nvme0n1`).
-4. Apply and bootstrap, from this folder. **Talos takes over the install disk.**
+3. In `topf.yaml`, set `installDisk`, the `network*` values and `clusterEndpoint` (the static address). Set `ip` to the DHCP address shown by the node.
+4. Unplug the USB stick, then apply from this folder. **Talos takes over the install disk.**
 
    ```bash
-   topf apply --auto-bootstrap
+   topf apply
    ```
+
+   The node installs, reboots and comes up on its static address. Change `ip` in `topf.yaml` to that address, then bootstrap:
+
+   ```bash
+   topf apply --auto-bootstrap --allow-not-ready
+   ```
+
+   `--allow-not-ready` is needed because topf skips nodes that are not ready, and the node is not ready until etcd is bootstrapped.
 
 5. Fetch the client configs (the kubeconfig is only valid for 12 hours):
 
@@ -48,6 +56,6 @@ task talos:usb DISK=/dev/diskN
    topf kubeconfig > ../.kube/config
    ```
 
-The node stays `NotReady` until Cilium is installed with `task bootstrap:cluster`.
+The node stays `NotReady` until Cilium is installed with `task bootstrap:cluster`. Until then, `topf apply` needs `--allow-not-ready` every time.
 
 Fallback if topf misbehaves: `talosctl gen config` plus these patches.
