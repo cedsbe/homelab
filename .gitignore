@@ -5,6 +5,8 @@ keys.txt
 *.dec.*
 kubeconfig
 talosconfig
+.kube/
+.talos/
 secrets.yaml
 # terraform
 .terraform/
