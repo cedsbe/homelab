@@ -34,7 +34,7 @@ task talos:usb DISK=/dev/diskN
    ```
 
 3. In `topf.yaml`, set `installDisk`, the `network*` values and `clusterEndpoint` (the static address). Set `ip` to the DHCP address shown by the node.
-4. Unplug the USB stick, then apply from this folder. **Talos takes over the install disk.**
+4. Unplug the USB stick, then run `task talos:bootstrap`. **Talos takes over the install disk.** The task runs the two commands below and pauses between them. To do it by hand, from this folder:
 
    ```bash
    topf apply

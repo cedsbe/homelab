@@ -90,6 +90,27 @@ tasks:
         esac
         echo "Done, the stick can be removed."
 
+  talos:bootstrap:
+    desc: Install Talos on a node in maintenance mode, pause to set its static IP in topf.yaml, then bootstrap etcd
+    dir: talos
+    interactive: true
+    silent: true
+    set: [errexit, pipefail]
+    cmds:
+      - |
+        echo "Step 1/2: applying the config. ip in talos/topf.yaml must be the node's current DHCP address."
+        topf apply
+
+        echo
+        echo "The node now installs and reboots on its static address."
+        echo "  1. Change ip in talos/topf.yaml to the static address and save the file"
+        echo "  2. Wait until the node answers on that address"
+        printf 'Press Enter to bootstrap, or Ctrl+C to stop. '
+        read -r _
+
+        echo "Step 2/2: bootstrapping etcd."
+        topf apply --auto-bootstrap --allow-not-ready
+
   talos:upgrade:
     desc: "Upgrade Talos. Usage: task talos:upgrade NODE=10.0.0.50 IMAGE=factory.talos.dev/metal-installer/<ID>:<VER>"
     requires:
