@@ -7,10 +7,10 @@ spec:
   strategy:
     type: Recreate
   selector:
-    matchLabels: {app: jellyfin}
+    matchLabels: { app: jellyfin }
   template:
     metadata:
-      labels: {app: jellyfin}
+      labels: { app: jellyfin }
     spec:
       securityContext:
         runAsUser: 1000
@@ -18,30 +18,30 @@ spec:
         fsGroup: 1000
         # render group for /dev/dri, check with: talosctl ls /dev/dri
         supplementalGroups: [44, 105]
-        seccompProfile: {type: RuntimeDefault}
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: jellyfin
-          image: jellyfin/jellyfin:10.11.0 # TODO: pin to current release, Renovate bumps it
+          image: jellyfin/jellyfin:12.4
           env:
-            - {name: TZ, value: America/Toronto}
+            - { name: TZ, value: America/Toronto }
           ports:
-            - {name: http, containerPort: 8096}
+            - { name: http, containerPort: 8096 }
           resources:
-            requests: {cpu: 200m, memory: 512Mi}
-            limits: {memory: 3Gi}
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { memory: 3Gi }
           securityContext:
             allowPrivilegeEscalation: false
-            capabilities: {drop: [ALL]}
+            capabilities: { drop: [ALL] }
           volumeMounts:
-            - {name: config, mountPath: /config}
-            - {name: media, mountPath: /data, readOnly: true}
-            - {name: dri, mountPath: /dev/dri}
+            - { name: config, mountPath: /config }
+            - { name: media, mountPath: /data, readOnly: true }
+            - { name: dri, mountPath: /dev/dri }
       volumes:
         - name: config
-          persistentVolumeClaim: {claimName: jellyfin-config}
+          persistentVolumeClaim: { claimName: jellyfin-config }
         - name: media
           nfs:
-            server: 10.0.0.250 # TODO: Synology IP
-            path: /volume1/media # TODO: NFS share path
+            server: 10.0.0.250
+            path: /volume1/media
         - name: dri
-          hostPath: {path: /dev/dri}
+          hostPath: { path: /dev/dri }

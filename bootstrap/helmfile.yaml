@@ -1,5 +1,4 @@
 # One-time bootstrap. Cilium is then adopted by Argo CD (kubernetes/infra/network/cilium, manual sync).
-# TODO: pin the Argo CD chart version, then let Renovate bump it.
 repositories:
   - name: cilium
     url: https://helm.cilium.io
@@ -22,5 +21,6 @@ releases:
   - name: argocd
     namespace: argocd
     chart: argo/argo-cd
+    version: 10.20.12
     needs: [kube-system/cilium]
     createNamespace: true
