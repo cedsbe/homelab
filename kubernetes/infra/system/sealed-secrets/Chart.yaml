@@ -1,0 +1,7 @@
+apiVersion: v2
+name: sealed-secrets
+version: 0.0.0 # wrapper chart, not published
+dependencies:
+  - name: sealed-secrets
+    version: 2.22.0 # after a change run: task helm:deps (commit Chart.lock)
+    repository: https://bitnami.github.io/sealed-secrets

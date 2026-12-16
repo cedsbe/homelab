@@ -1,0 +1,9 @@
+sealed-secrets:
+  # The name kubeseal looks for by default, so `task seal` needs no flags
+  fullnameOverride: sealed-secrets-controller
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
