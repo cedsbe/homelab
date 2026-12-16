@@ -1,0 +1,7 @@
+apiVersion: v2
+name: metrics-server
+version: 0.0.0 # wrapper chart, not published
+dependencies:
+  - name: metrics-server
+    version: 3.14.0 # after a change run: task helm:deps (commit Chart.lock)
+    repository: https://kubernetes-sigs.github.io/metrics-server/

@@ -1,0 +1,8 @@
+# Kubelet certificates are verified (see kubelet-serving-cert-approver), so no --kubelet-insecure-tls.
+metrics-server:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 200Mi
+    limits:
+      memory: 300Mi
