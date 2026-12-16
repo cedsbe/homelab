@@ -1,4 +1,4 @@
-# Needs cert-manager + a ClusterIssuer named cloudflare-cluster-issuer (add under kubernetes/infra/cert-manager)
+# Needs cert-manager + a ClusterIssuer named cloudflare-cluster-issuer (see kubernetes/infra/security/)
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -24,7 +24,7 @@ spec:
       tls:
         mode: Terminate
         certificateRefs:
-          - name: wildcard-k8s-ghiot-be
+          - name: wildcard-k8s-ghiot-ca
       allowedRoutes:
         namespaces:
           from: All
