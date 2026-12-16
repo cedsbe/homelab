@@ -1,0 +1,7 @@
+# OpenEBS helper pods mount a hostPath, which the Talos default (baseline) forbids
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openebs
+  labels:
+    pod-security.kubernetes.io/enforce: privileged

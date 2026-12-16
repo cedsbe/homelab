@@ -1,0 +1,6 @@
+dependencies:
+- name: localpv-provisioner
+  repository: https://openebs.github.io/dynamic-localpv-provisioner
+  version: 4.6.0
+digest: sha256:daa141e111874c160c54fbfca873bb8dfbcdae43095a7c03c40061b4ec87de87
+generated: "2026-12-15T20:13:47.983395-05:00"

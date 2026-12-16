@@ -1,0 +1,16 @@
+localpv-provisioner:
+  analytics:
+    enabled: false
+  localpv:
+    # Directory volume created by Talos, see talos/all/03-openebs-volume.yaml
+    basePath: /var/mnt/openebs-local
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+  hostpathClass:
+    name: openebs-hostpath
+    # Deleting a PVC keeps the PV and its data, clean up by hand
+    reclaimPolicy: Retain

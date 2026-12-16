@@ -1,0 +1,7 @@
+apiVersion: v2
+name: openebs
+version: 0.0.0 # wrapper chart, not published
+dependencies:
+  - name: localpv-provisioner
+    version: 4.6.0 # after a change run: task helm:deps (commit Chart.lock)
+    repository: https://openebs.github.io/dynamic-localpv-provisioner
