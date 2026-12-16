@@ -52,3 +52,6 @@ lnpo
 MOUNTPOINT
 rdisk
 localpv
+cainjector
+startupapicheck
+keyrenewperiod

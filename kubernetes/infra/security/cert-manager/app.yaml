@@ -1,0 +1,2 @@
+namespace: cert-manager
+autoSync: true
