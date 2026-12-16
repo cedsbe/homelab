@@ -33,7 +33,7 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
 
 Order matters: each item depends on the ones before it.
 
-- [ ] Sealed Secrets, then back up its sealing key outside the repo
+- [x] Sealed Secrets, then back up its sealing key outside the repo
 - [ ] cert-manager
 - [ ] Cloudflare API token as a SealedSecret (`Zone:DNS:Edit` and `Zone:Zone:Read` on `ghiot.ca`), then the ClusterIssuer (`cloudflare-cluster-issuer`)
 - [x] OpenEBS hostpath
