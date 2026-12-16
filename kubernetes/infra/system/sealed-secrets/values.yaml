@@ -1,6 +1,7 @@
 sealed-secrets:
   # The name kubeseal looks for by default, so `task seal` needs no flags
   fullnameOverride: sealed-secrets-controller
+  keyrenewperiod: "0" # one long-lived key, so the offline backup stays valid
   resources:
     requests:
       cpu: 10m
