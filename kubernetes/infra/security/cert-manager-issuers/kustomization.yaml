@@ -3,5 +3,4 @@ kind: Kustomization
 resources:
   - cloudflare-token.yaml
   - cluster-issuer-staging.yaml
-  # Enable once a staging certificate has been issued. The Gateway requests its certificate as soon as this exists.
-  # - cluster-issuer-production.yaml
+  - cluster-issuer-production.yaml
