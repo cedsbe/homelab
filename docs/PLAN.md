@@ -36,7 +36,7 @@ Order matters: each item depends on the ones before it.
 - [ ] Sealed Secrets, then back up its sealing key outside the repo
 - [ ] cert-manager
 - [ ] Cloudflare API token as a SealedSecret (`Zone:DNS:Edit` and `Zone:Zone:Read` on `ghiot.ca`), then the ClusterIssuer (`cloudflare-cluster-issuer`)
-- [ ] OpenEBS hostpath
+- [x] OpenEBS hostpath
 - [x] Metrics Server plus kubelet-serving-cert-approver (pin both versions)
 - [ ] arr stack: Prowlarr, Sonarr, Radarr, qBittorrent (shared `/data` mount, default-deny network policies)
 - [ ] Intel GPU device plugin for Jellyfin QSV (check if the `/dev/dri` hostPath is enough)
