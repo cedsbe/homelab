@@ -1,0 +1,6 @@
+# Approves the kubelet serving CSRs (rotate-server-certificates is enabled in talos/all/01-kubelet.yaml).
+# The tag pins both the manifests and the image, Renovate bumps it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/alex1989hu/kubelet-serving-cert-approver//deploy/standalone?ref=v0.12.1

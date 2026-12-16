@@ -1,0 +1,2 @@
+namespace: kubelet-serving-cert-approver
+autoSync: true
