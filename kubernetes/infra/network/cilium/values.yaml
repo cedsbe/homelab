@@ -12,6 +12,8 @@ cilium:
     autoMount:
       enabled: false
     hostRoot: /sys/fs/cgroup
+  operator:
+    replicas: 1 # single node, a second replica cannot be scheduled
   l2announcements:
     enabled: true
   gatewayAPI:
