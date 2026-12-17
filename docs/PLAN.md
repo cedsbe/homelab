@@ -39,7 +39,7 @@ Order matters: each item depends on the ones before it.
 - [x] OpenEBS hostpath
 - [x] Metrics Server plus kubelet-serving-cert-approver (pin both versions)
 - [ ] arr stack: Prowlarr, Sonarr, Radarr, qBittorrent (shared `/data` mount, default-deny network policies)
-- [ ] Intel GPU device plugin for Jellyfin QSV (check if the `/dev/dri` hostPath is enough)
+- [x] Intel GPU device plugin for Jellyfin QSV
 - [ ] Tailscale subnet router advertising only the Gateway /32
 - [ ] Later: VolSync backups (NAS and R2, test a restore), VictoriaMetrics, tuppr, external-dns
 
@@ -54,7 +54,7 @@ Order matters: each item depends on the ones before it.
 ## 6. Open decisions
 
 - Where Home Assistant runs: separate device (recommended), a VM on the Synology if it supports Virtual Machine Manager, or in-cluster with `hostNetwork: true`. Depends on the Synology model.
-- How devices at home resolve `*.k8s.ghiot.ca`. The Rogers gateway strips private IPv4 addresses from DNS answers (rebinding protection, cannot be disabled, also affects queries to `1.1.1.1`), and its DHCP cannot be changed or disabled. For now: `/etc/hosts` on the Mac. Tailscale for access away from home is needed either way.
+- How devices at home resolve `*.k8s.ghiot.ca`. The Rogers gateway strips private IPv4 addresses from DNS answers (rebinding protection, cannot be disabled, also affects queries to `1.1.1.1`), and its DHCP cannot be disabled or told to hand out another DNS server (only the address range can be changed). For now: `/etc/hosts` on the Mac. Tailscale for access away from home is needed either way.
   - **Own router**, Rogers gateway in bridge mode, local DNS record for the wildcard. Cleanest, costs hardware.
     - Candidate: **UniFi Dream Router 7** (UDR7), about C$390 to 450 before tax. Wi-Fi 7 and 2.5G ports included, a second access point only if coverage is poor. OPNsense with a separate switch and access point was considered, about twice the price.
     - Check before buying: bridge mode works on the Rogers gateway's 2.5G port (speed test), and nothing needed depends on the Rogers Wi-Fi. If IDS/IPS is wanted, check its rated throughput is above 2 Gbps.
