@@ -1,0 +1,52 @@
+# No VPN, direct connections. The peer port is exposed by peer-service.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qbittorrent
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: qbittorrent }
+  template:
+    metadata:
+      labels: { app: qbittorrent }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: qbittorrent
+          image: ghcr.io/home-operations/qbittorrent:5.3.1@sha256:fcdbc4ac4a66d8c205ac67e4fe1b578158aaee0a50369c3d04918977f4f359c4
+          env:
+            - { name: TZ, value: America/Toronto }
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: torrent-tcp, containerPort: 50413, protocol: TCP }
+            - { name: torrent-udp, containerPort: 50413, protocol: UDP }
+          readinessProbe:
+            tcpSocket: { port: http }
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 2Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: qbittorrent-config }
+        - name: data
+          nfs:
+            server: 10.0.0.250
+            path: /volume1/media
+        - name: tmp
+          emptyDir: {}

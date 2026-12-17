@@ -1,0 +1,50 @@
+# Same uid and the same /data mount as qBittorrent so imports can hardlink instead of copying.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: sonarr }
+  template:
+    metadata:
+      labels: { app: sonarr }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: sonarr
+          image: ghcr.io/home-operations/sonarr:5.0.0.3119@sha256:921745682cc184349373b740a146596adb6289e3a17377cdacccebaa49f8eab0
+          env:
+            - { name: TZ, value: America/Toronto }
+          ports:
+            - { name: http, containerPort: 8989 }
+          readinessProbe:
+            httpGet: { path: /ping, port: http }
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: sonarr-config }
+        - name: data
+          nfs:
+            server: 10.0.0.250
+            path: /volume1/media
+        - name: tmp
+          emptyDir: {}

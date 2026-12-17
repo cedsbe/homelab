@@ -57,3 +57,5 @@ startupapicheck
 keyrenewperiod
 letsencrypt
 Gbps
+qbittorrent
+hardlink

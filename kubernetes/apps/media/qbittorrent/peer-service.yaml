@@ -1,0 +1,16 @@
+# Incoming BitTorrent connections. Forward TCP and UDP 50413 on the Rogers gateway to 10.0.0.201.
+# The IP comes from the Cilium pool (10.0.0.200-220), 10.0.0.200 is the Gateway.
+# Local keeps the real source address of peers (single node, so no downside).
+apiVersion: v1
+kind: Service
+metadata:
+  name: qbittorrent-peer
+  annotations:
+    lbipam.cilium.io/ips: 10.0.0.201
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector: {app: qbittorrent}
+  ports:
+    - {name: torrent-tcp, protocol: TCP, port: 50413, targetPort: torrent-tcp}
+    - {name: torrent-udp, protocol: UDP, port: 50413, targetPort: torrent-udp}
