@@ -1,0 +1,8 @@
+# Advertises the iGPU as gpu.intel.com/i915.
+# The tag pins both the manifests and the image, Renovate bumps it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: intel-gpu-plugin
+resources:
+  - namespace.yaml
+  - https://github.com/intel/intel-device-plugins-for-kubernetes//deployments/gpu_plugin/base?ref=v0.37.3

@@ -16,8 +16,6 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
-        # render group for /dev/dri, check with: talosctl ls /dev/dri
-        supplementalGroups: [44, 105]
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: jellyfin
@@ -28,14 +26,14 @@ spec:
             - { name: http, containerPort: 8096 }
           resources:
             requests: { cpu: 200m, memory: 512Mi }
-            limits: { memory: 3Gi }
+            # the device plugin injects /dev/dri
+            limits: { memory: 3Gi, gpu.intel.com/i915: "1" }
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: { drop: [ALL] }
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: media, mountPath: /data, readOnly: true }
-            - { name: dri, mountPath: /dev/dri }
       volumes:
         - name: config
           persistentVolumeClaim: { claimName: jellyfin-config }
@@ -43,5 +41,3 @@ spec:
           nfs:
             server: 10.0.0.250
             path: /volume1/media
-        - name: dri
-          hostPath: { path: /dev/dri }

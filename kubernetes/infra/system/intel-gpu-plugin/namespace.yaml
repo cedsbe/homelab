@@ -1,0 +1,10 @@
+# The plugin needs hostPath mounts (/dev, the kubelet device-plugins socket dir, /var/run/cdi).
+# Pods that use the GPU request gpu.intel.com/i915 and do not need a privileged namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: intel-gpu-plugin
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
