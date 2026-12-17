@@ -54,6 +54,12 @@ Order matters: each item depends on the ones before it.
 ## 6. Open decisions
 
 - Where Home Assistant runs: separate device (recommended), a VM on the Synology if it supports Virtual Machine Manager, or in-cluster with `hostNetwork: true`. Depends on the Synology model.
+- How devices at home resolve `*.k8s.ghiot.ca`. The Rogers gateway strips private IPv4 addresses from DNS answers (rebinding protection, cannot be disabled, also affects queries to `1.1.1.1`), and its DHCP cannot be changed or disabled. For now: `/etc/hosts` on the Mac. Tailscale for access away from home is needed either way.
+  - **Own router**, Rogers gateway in bridge mode, local DNS record for the wildcard. Cleanest, costs hardware.
+    - Candidate: **UniFi Dream Router 7** (UDR7), about C$390 to 450 before tax. Wi-Fi 7 and 2.5G ports included, a second access point only if coverage is poor. OPNsense with a separate switch and access point was considered, about twice the price.
+    - Check before buying: bridge mode works on the Rogers gateway's 2.5G port (speed test), and nothing needed depends on the Rogers Wi-Fi. If IDS/IPS is wanted, check its rated throughput is above 2 Gbps.
+    - Check once installed: wildcard local DNS records work (not officially confirmed). Fallback: one record per app, automated with external-dns and its UniFi webhook.
+  - **Public `AAAA` record** pointing to the node, plus a host-network proxy to the Gateway (LAN clients only) and a dynamic DNS updater for prefix changes. Free, IPv6 devices only. IPv6 answers were tested to pass the router, the full path was not. Prototype first and verify it is not reachable from the internet.
 - Whether to add External Secrets with Azure Key Vault later (optional exercise)
 
 ## 7. Ideas for later
