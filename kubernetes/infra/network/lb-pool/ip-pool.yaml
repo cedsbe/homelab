@@ -17,8 +17,8 @@ metadata:
   name: qbittorrent-peer
 spec:
   blocks:
-    - start: 10.0.0.127
-      stop: 10.0.0.127
+    - start: 10.0.0.205
+      stop: 10.0.0.205
   serviceSelector:
     matchLabels:
       io.kubernetes.service.name: qbittorrent-peer

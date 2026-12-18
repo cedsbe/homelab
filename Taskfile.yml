@@ -116,7 +116,7 @@ tasks:
         topf apply --auto-bootstrap --allow-not-ready
 
   talos:upgrade:
-    desc: "Upgrade Talos. Usage: task talos:upgrade NODE=10.0.0.50 IMAGE=factory.talos.dev/metal-installer/<ID>:<VER>"
+    desc: "Upgrade Talos. Usage: task talos:upgrade NODE=10.0.0.205 IMAGE=factory.talos.dev/metal-installer/<ID>:<VER>"
     requires:
       vars: [NODE, IMAGE]
     cmds:

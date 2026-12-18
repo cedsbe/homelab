@@ -1,4 +1,4 @@
-# Incoming BitTorrent connections. Forward TCP and UDP 6881 on the Rogers gateway to 10.0.0.127.
+# Incoming BitTorrent connections. Forward TCP and UDP 6881 on the Rogers gateway to 10.0.0.205.
 # The IP comes from the qbittorrent-peer Cilium pool (see kubernetes/infra/network/lb-pool/).
 # Local keeps the real source address of peers (single node, so no downside).
 apiVersion: v1
@@ -6,11 +6,11 @@ kind: Service
 metadata:
   name: qbittorrent-peer
   annotations:
-    lbipam.cilium.io/ips: 10.0.0.127
+    lbipam.cilium.io/ips: 10.0.0.205
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
-  selector: {app: qbittorrent}
+  selector: { app: qbittorrent }
   ports:
-    - {name: torrent-tcp, protocol: TCP, port: 6881, targetPort: torrent-tcp}
-    - {name: torrent-udp, protocol: UDP, port: 6881, targetPort: torrent-udp}
+    - { name: torrent-tcp, protocol: TCP, port: 6881, targetPort: torrent-tcp }
+    - { name: torrent-udp, protocol: UDP, port: 6881, targetPort: torrent-udp }
