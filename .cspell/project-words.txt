@@ -72,3 +72,5 @@ remux
 solverr
 webdl
 raydak
+tmdb
+tvdb
