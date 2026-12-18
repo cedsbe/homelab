@@ -1,5 +1,5 @@
 # Incoming BitTorrent connections. Forward TCP and UDP 6881 on the Rogers gateway to 10.0.0.205.
-# The IP comes from the qbittorrent-peer Cilium pool (see kubernetes/infra/network/lb-pool/).
+# The IP comes from the homelab Cilium pool (10.0.0.200-220), 10.0.0.200 is the Gateway.
 # Local keeps the real source address of peers (single node, so no downside).
 apiVersion: v1
 kind: Service
