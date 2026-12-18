@@ -38,6 +38,13 @@ data:
               preferred: 15
               max: 25
 
+        # TRaSH naming for Jellyfin. Only affects new imports and renames, existing files stay as they are
+        media_naming:
+          folder: jellyfin-tmdb
+          movie:
+            rename: true
+            standard: jellyfin-tmdb
+
         include:
           - template: radarr-quality-profile-hd-bluray-web
           - template: radarr-custom-formats-hd-bluray-web
@@ -54,6 +61,16 @@ data:
       sonarr:
         base_url: http://sonarr:8989
         api_key: !env SONARR_API_KEY
+
+        # TRaSH naming for Jellyfin. Only affects new imports and renames, existing files stay as they are
+        media_naming:
+          series: jellyfin-tvdb
+          season: default
+          episodes:
+            rename: true
+            standard: default
+            daily: default
+            anime: default
 
         include:
           - template: sonarr-v4-quality-profile-web-1080p

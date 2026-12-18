@@ -58,7 +58,7 @@ Order matters: each item depends on the ones before it.
   - [x] Decided: cap 33 MB/min, x265 allowed, Configarr for config as code (CronJob in dry-run until the diff is reviewed)
   - [x] Quality definitions, TRaSH profiles and custom formats applied by Configarr (profiles "HD Bluray + WEB" in Radarr, "WEB-1080p" in Sonarr). Naming not synced yet (new downloads only)
   - [x] Seed ratio 2 for TorrentLeech (set in Prowlarr, synced to both apps), qBittorrent global ratio limit 2 with action pause, categories `radarr` and `sonarr` with Automatic Torrent Management and save paths `/data/torrents/radarr` and `/data/torrents/sonarr`, minimum free space 50 GB in both apps (all set in the apps, not in Git). Still open: confirm the TorrentLeech rule and maybe add a seed time backstop
-  - [ ] Naming: TRaSH formats for new downloads (renaming is off in both apps for now)
+  - [x] Naming: TRaSH Jellyfin formats set through Configarr (`media_naming`), renaming on, existing files untouched
   - [x] Library imported in Radarr and Sonarr, Sonarr tested end to end
   - [ ] Test one movie end to end in Radarr (search, download, import, Jellyfin refresh)
 - [ ] Tailscale subnet router advertising only the Gateway /32
