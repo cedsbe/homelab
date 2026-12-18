@@ -1,6 +1,11 @@
 # Plan
 
-Status: scaffold only. Nothing has been applied to a cluster and no YAML has been validated.
+Status on 2026-12-18: the cluster runs (one node, `m70q`, Talos v1.14.8, Kubernetes v1.37.1) and every Argo CD app is Synced and Healthy.
+
+- Running: Cilium with Gateway API, cert-manager with a Let's Encrypt wildcard certificate, Sealed Secrets, OpenEBS, Metrics Server, the Intel GPU device plugin.
+- Media: Jellyfin works (a QSV encode was tested in the pod). qBittorrent, Prowlarr, Sonarr and Radarr are deployed and a hardlink between `/data/torrents` and a library folder was tested. Connecting them to each other is done in their UIs and not tracked here.
+- Network: the Rogers gateway is in bridge mode and a UniFi Dream Router 7 routes the LAN.
+- Next: default-deny network policies for the media apps, then the Tailscale subnet router.
 
 ## 1. Finish the local setup
 
@@ -20,7 +25,7 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
 - [x] Confirm the M70q machine type, update the BIOS
 - [x] Build the Talos ISO from `talos/schematic.yaml`, keep the schematic ID in Git
 - [x] Write `talos/topf.yaml` following the topf docs (pin the topf version)
-- [ ] Apply config, bootstrap etcd, fetch kubeconfig
+- [x] Apply config, bootstrap etcd, fetch kubeconfig
 
 ## 3. Network (Rogers gateway in bridge mode, UniFi Dream Router 7)
 
@@ -28,7 +33,7 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
 - [x] Rogers gateway in bridge mode, UDR7 routing the same `10.0.0.0/24`, DHCP `10.0.0.64` to `10.0.0.127`
 - [x] `jellyfin.k8s.ghiot.ca` resolves to the private Gateway IP at home, through every resolver tested (the Rogers rebinding protection is gone, no local DNS record needed)
 - [x] Static IP for the node (`10.0.0.128`, outside the DHCP range)
-- [x] Port forward `6881` TCP and UDP on the UDR7 to the qBittorrent peer Service (`10.0.0.205`)
+- [x] Port forward `6881` TCP and UDP on the UDR7 to the qBittorrent peer Service (`10.0.0.205`). The Service answers on the LAN, an incoming peer connection from the internet is not confirmed yet.
 
 ## 4. Add to the repo
 
@@ -39,7 +44,8 @@ Order matters: each item depends on the ones before it.
 - [x] Cloudflare API token as a SealedSecret (`Zone:DNS:Edit` and `Zone:Zone:Read` on `ghiot.ca`), then the ClusterIssuer (`cloudflare-cluster-issuer`)
 - [x] OpenEBS hostpath
 - [x] Metrics Server plus kubelet-serving-cert-approver (pin both versions)
-- [ ] arr stack: Prowlarr, Sonarr, Radarr, qBittorrent (shared `/data` mount, default-deny network policies)
+- [x] arr stack deployed: Prowlarr, Sonarr, Radarr, qBittorrent (shared `/data` mount, hardlinks tested)
+- [ ] arr stack: default-deny network policies
 - [x] Intel GPU device plugin for Jellyfin QSV
 - [ ] Tailscale subnet router advertising only the Gateway /32
 - [ ] Later: VolSync backups (NAS and R2, test a restore), VictoriaMetrics, tuppr, external-dns

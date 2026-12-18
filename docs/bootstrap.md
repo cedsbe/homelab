@@ -9,12 +9,12 @@
 6. `task helm:deps`, then `task bootstrap:cluster`
 7. Add under `kubernetes/infra/`, in this order: sealed-secrets (back up its sealing key), cert-manager,
    the Cloudflare token as a SealedSecret plus its ClusterIssuer, openebs, metrics-server
-   (with kubelet-serving-cert-approver), then the arr apps
+   (with kubelet-serving-cert-approver), the Intel GPU device plugin, then the arr apps
 
 ## Checks
 
-- `nslookup jellyfin.k8s.ghiot.ca` must return the private Gateway IP (router DNS rebinding protection)
-- Jellyfin hardware transcoding: Dashboard, Playback, enable QSV (needs the Intel GPU device plugin if /dev/dri hostPath is not enough)
+- `nslookup jellyfin.k8s.ghiot.ca` must return the private Gateway IP. Routers with DNS rebinding protection (the Rogers gateway) strip private addresses from the answer: use another router or `/etc/hosts`
+- Jellyfin hardware transcoding: Dashboard, Playback, enable QSV (the pod requests `gpu.intel.com/i915` from the Intel GPU device plugin, a `/dev/dri` hostPath is refused by PodSecurity)
 
 ## Adding an app
 

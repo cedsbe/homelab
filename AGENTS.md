@@ -47,4 +47,4 @@ Single-node Talos Linux Kubernetes cluster on a Lenovo ThinkCentre M70q Gen 1 (i
 - He often asks "what is X?". Explain briefly, then continue.
 - Do not claim something works unless it was run. Say what was not validated.
 - Do not commit, push, or apply to the cluster unless asked.
-- Rogers Xfinity gateway: subnet is probably `10.0.0.x`, not `192.168.1.x`. Check before using example IPs.
+- Network: the Rogers gateway is in bridge mode and a UniFi Dream Router 7 routes `10.0.0.0/24` (DHCP `.64` to `.127`). Fixed addresses: node `.128`, Gateway `.200`, qBittorrent peer Service `.205`, NAS `.250`. Check before using example IPs.
