@@ -31,9 +31,6 @@ spec:
                   value: America/Toronto
                 - name: HOME
                   value: /tmp
-                # Dry run: prints the diff, writes nothing. Remove this variable once the diff looks right.
-                - name: DRY_RUN
-                  value: "true"
               envFrom:
                 - secretRef:
                     name: configarr-env
