@@ -3,7 +3,7 @@
 Status on 2026-12-18: the cluster runs (one node, `m70q`, Talos v1.14.8, Kubernetes v1.37.1) and every Argo CD app is Synced and Healthy.
 
 - Running: Cilium with Gateway API, cert-manager with a Let's Encrypt wildcard certificate, Sealed Secrets, OpenEBS, Metrics Server, the Intel GPU device plugin.
-- Media: Jellyfin works (a QSV encode was tested in the pod). qBittorrent, Prowlarr, Sonarr and Radarr are deployed and a hardlink between `/data/torrents` and a library folder was tested. Connecting them to each other is done in their UIs and not tracked here.
+- Media: Jellyfin works (a QSV encode was tested in the pod). qBittorrent, Prowlarr, Sonarr and Radarr are deployed and a hardlink between `/data/torrents` and a library folder was tested. Connecting them to each other is done in their UIs and not tracked here: Prowlarr feeds Radarr and Sonarr, both use qBittorrent, and both have a Jellyfin connection ("Update Library" on import, upgrade and rename). Jellyfin real-time monitoring is off on the NFS libraries.
 - Network: the Rogers gateway is in bridge mode and a UniFi Dream Router 7 routes the LAN.
 - Next: the quick-win policies and default-deny network policies for the media apps (see [policies.md](policies.md)), then the Tailscale subnet router.
 
@@ -58,7 +58,8 @@ Order matters: each item depends on the ones before it.
   - [x] Decided: cap 33 MB/min, x265 allowed, Configarr for config as code (CronJob in dry-run until the diff is reviewed)
   - [x] Quality definitions, TRaSH profiles and custom formats applied by Configarr (profiles "HD Bluray + WEB" in Radarr, "WEB-1080p" in Sonarr). Naming not synced yet (new downloads only)
   - [ ] Seed limits for TorrentLeech, qBittorrent categories and save paths
-  - [ ] Import the existing library as unmonitored, then test one movie and one episode end to end
+  - [x] Library imported in Radarr and Sonarr, Sonarr tested end to end
+  - [ ] Test one movie end to end in Radarr (search, download, import, Jellyfin refresh)
 - [ ] Tailscale subnet router advertising only the Gateway /32
 - [ ] Later: VolSync backups (NAS and R2, test a restore), VictoriaMetrics, tuppr, external-dns
 
