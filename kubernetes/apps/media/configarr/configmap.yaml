@@ -57,23 +57,27 @@ data:
 
         quality_definition:
           type: series
-          qualities:
-            - quality: WEBDL-1080p
-              min: 15
-              preferred: 20
-              max: 30
-            - quality: WEBRip-1080p
-              min: 15
-              preferred: 20
-              max: 30
-            - quality: WEBDL-720p
-              min: 10
-              preferred: 12
-              max: 20
 
         include:
           - template: sonarr-v4-quality-profile-web-1080p
           - template: sonarr-v4-custom-formats-web-1080p
+
+        # Sonarr v5 keeps sizes per quality profile, so only this profile is changed
+        quality_profiles:
+          - name: WEB-1080p
+            quality_sizes:
+              - quality: WEBDL-1080p
+                min: 15
+                preferred: 20
+                max: 30
+              - quality: WEBRip-1080p
+                min: 15
+                preferred: 20
+                max: 30
+              - quality: WEBDL-720p
+                min: 10
+                preferred: 12
+                max: 20
 
         custom_formats:
           # x265 (HD): same reasoning as Radarr
