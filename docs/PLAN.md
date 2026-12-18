@@ -5,7 +5,7 @@ Status on 2026-12-18: the cluster runs (one node, `m70q`, Talos v1.14.8, Kuberne
 - Running: Cilium with Gateway API, cert-manager with a Let's Encrypt wildcard certificate, Sealed Secrets, OpenEBS, Metrics Server, the Intel GPU device plugin.
 - Media: Jellyfin works (a QSV encode was tested in the pod). qBittorrent, Prowlarr, Sonarr and Radarr are deployed and a hardlink between `/data/torrents` and a library folder was tested. Connecting them to each other is done in their UIs and not tracked here.
 - Network: the Rogers gateway is in bridge mode and a UniFi Dream Router 7 routes the LAN.
-- Next: default-deny network policies for the media apps, then the Tailscale subnet router.
+- Next: the quick-win policies and default-deny network policies for the media apps (see [policies.md](policies.md)), then the Tailscale subnet router.
 
 ## 1. Finish the local setup
 
@@ -45,7 +45,14 @@ Order matters: each item depends on the ones before it.
 - [x] OpenEBS hostpath
 - [x] Metrics Server plus kubelet-serving-cert-approver (pin both versions)
 - [x] arr stack deployed: Prowlarr, Sonarr, Radarr, qBittorrent (shared `/data` mount, hardlinks tested)
-- [ ] arr stack: default-deny network policies
+- [ ] Network and cluster policies (review, findings and order in [policies.md](policies.md)):
+  - [ ] Quick wins: HTTP to HTTPS redirect (qBittorrent answers on plain HTTP today), no ServiceAccount token on media pods, PodSecurity labels in Git, memory limits, `LimitRange`
+  - [ ] `media`: default-deny Cilium network policies, audit mode with Hubble first, then enforce
+  - [ ] NFS through a PV and PVC so `media` can enforce PodSecurity `restricted`
+  - [ ] Network policies for the other namespaces
+  - [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md (warn first, then deny)
+  - [ ] Argo CD projects `infra` and `apps`, lock the `default` project
+  - [ ] Talos ingress firewall (last, lockout risk)
 - [x] Intel GPU device plugin for Jellyfin QSV
 - [ ] Tailscale subnet router advertising only the Gateway /32
 - [ ] Later: VolSync backups (NAS and R2, test a restore), VictoriaMetrics, tuppr, external-dns

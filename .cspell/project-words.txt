@@ -59,3 +59,5 @@ letsencrypt
 Gbps
 qbittorrent
 hardlink
+automount
+secretbox

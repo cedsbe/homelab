@@ -1,0 +1,107 @@
+# Network and cluster policies
+
+Review of 2026-12-18. It comes from a read-only survey of the running cluster. Nothing in the proposals is implemented or tested yet, the last section lists what is not validated.
+
+## Current state
+
+- **Network policies:** none outside Argo CD (6 `NetworkPolicy` objects shipped by its chart). Every other pod can reach every pod and the whole LAN.
+- **Cilium:** policy enforcement is on (`default` mode), Hubble is enabled, the host firewall is off.
+- **Pod security:** Talos applies PodSecurity `baseline` cluster-wide (seen when the `/dev/dri` hostPath was refused in `media`). Only three namespaces carry explicit labels: `intel-gpu-plugin` (privileged), `openebs` (privileged), `kubelet-serving-cert-approver` (restricted).
+- **Quotas:** no `ResourceQuota`, no `LimitRange`. The only admission policies are the two from the Gateway API CRDs.
+- **RBAC:** the only `cluster-admin` binding is the group `system:masters` (the temporary admin kubeconfig).
+- **Argo CD:** a single `default` project that allows any repo, any namespace and any cluster resource. The UI is a ClusterIP service, not exposed.
+- **Exposure:** two LoadBalancer IPs, `10.0.0.200` (Gateway, ports 80 and 443) and `10.0.0.205` (qBittorrent peer, 6881).
+- **Talos:** no ingress firewall in `talos/`.
+
+Expected and fine: Cilium runs privileged with host access, the control plane and the Intel GPU plugin use hostPaths.
+
+## Findings
+
+| # | Finding | Why it matters |
+|---|---|---|
+| 1 | No network policy for the apps | A compromised media app can reach the NAS, the router, the Talos API and the kubelet |
+| 2 | Apps are served over plain HTTP too: the routes attach to both Gateway listeners, `http://qbittorrent.k8s.ghiot.ca` answers 200 | Credentials and API keys can cross the LAN in clear text |
+| 3 | All five media pods mount a ServiceAccount token they never use | Needless credential inside every pod |
+| 4 | PodSecurity relies on the Talos default, not on labels in the repo | The policy is invisible in Git and could change with a Talos upgrade |
+| 5 | No memory limits on Argo CD, Cilium and Hubble, no quota or LimitRange | One bad deploy can OOM the only node |
+| 6 | Argo CD `default` project allows everything | A bad or malicious commit can create any cluster resource |
+| 7 | Talos API (50000), kubelet (10250) and the Kubernetes API (6443) are open to the whole LAN | Protected by mTLS only |
+| 8 | Jellyfin has a writable root filesystem and no `runAsNonRoot` | Does not follow the repo convention |
+| 9 | The cluster does not enforce the conventions in AGENTS.md | They hold only as long as every manifest is written correctly |
+| 10 | qBittorrent has no authentication from the LAN | Accepted for now (decision of 2026-12-18) |
+
+Images are pinned by tag, and the four arr images also by digest. That matches the convention.
+
+## Proposals
+
+### A. Network policies for `media` (Cilium)
+
+Use `CiliumNetworkPolicy`, not plain `NetworkPolicy`: only Cilium can name the Gateway (the `ingress` entity), the outside world and the API server.
+
+Default deny in both directions, then allow only this:
+
+| App | Ingress | Egress |
+|---|---|---|
+| all | | DNS to `kube-dns` (53 UDP and TCP) |
+| Jellyfin | Gateway to 8096 | HTTPS to the internet (metadata) |
+| qBittorrent | Gateway to 8080, Sonarr and Radarr to 8080, the world to 6881 TCP and UDP | any port to the internet, **not** to private ranges |
+| Prowlarr | Gateway to 9696, Sonarr and Radarr to 9696 | HTTP and HTTPS to the internet, Sonarr 8989, Radarr 7878 |
+| Sonarr | Gateway to 8989, Prowlarr to 8989 | qBittorrent 8080, Prowlarr 9696, Jellyfin 8096, HTTP and HTTPS to the internet |
+| Radarr | Gateway to 7878, Prowlarr to 7878 | qBittorrent 8080, Prowlarr 9696, Jellyfin 8096, HTTP and HTTPS to the internet |
+
+Notes:
+
+- **NFS needs no rule.** The node mounts it for the pod, the pod never talks to the NAS.
+- **"The internet" must exclude the LAN.** `world` includes `10.0.0.x`. Use `toCIDRSet` with `0.0.0.0/0` and an `except` list for `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`. That also blocks the NAS and the router.
+- **Probes** from the kubelet are allowed by Cilium by default.
+
+Rollout without breaking the apps: Hubble is already on, so apply the policies in audit mode first, watch `hubble observe -n media` for would-be drops, fix, then enforce. Check the exact audit-mode command in the Cilium 1.20 docs.
+
+After enforcing, check: every UI through the Gateway, the "Test" button for qBittorrent in Sonarr and Radarr, indexer sync from Prowlarr, metadata refresh in Jellyfin, qBittorrent still `connected`, and that `curl 10.0.0.1` and `curl 10.0.0.250` from a media pod time out.
+
+### B. Network policies for the other namespaces (after `media`)
+
+| Namespace | Needs |
+|---|---|
+| `intel-gpu-plugin` | nothing: deny all, it only uses hostPath sockets |
+| `cert-manager` | DNS, API server, HTTPS to Let's Encrypt and the Cloudflare API; the webhook receives from the API server |
+| `openebs`, `kubelet-serving-cert-approver` | DNS and API server only |
+| `argocd` | review what the chart's 6 policies allow, especially egress to GitHub |
+| `kube-system` (Sealed Secrets, Metrics Server) | leave for last: Cilium and CoreDNS live there, a mistake cuts the cluster. Moving the two apps to their own namespaces would also put them under PodSecurity, `kube-system` is exempt |
+
+### C. Node firewall
+
+Talos ingress firewall (`NetworkDefaultActionConfig` and `NetworkRuleConfig`): block by default and allow the Talos API, kubelet and Kubernetes API from `10.0.0.0/24` only (and the Tailscale range once it exists). Do it last. A wrong rule locks you out of the node and recovery means reinstalling from the USB key. Also check that the Gateway ports (80, 443) and the peer port (6881) keep working, because Cilium handles them before the normal firewall chain and I could not confirm the order.
+
+### D. Kubernetes-level policies
+
+1. **HTTP to HTTPS:** add `sectionName: https` to the app routes and one redirect route (301) on the `http` listener.
+2. **PodSecurity labels in Git:** `media`, `argocd`, `cert-manager`, `gateway` with `enforce: baseline` and `warn` and `audit: restricted`. Replace the inline NFS volumes with one PV and PVC so `media` can enforce `restricted` (it refuses inline NFS volumes, PVCs are allowed).
+3. **Hardening:** `automountServiceAccountToken: false` on the media pods. Jellyfin: `runAsNonRoot`, read-only root filesystem with `emptyDir` for `/cache` and `/tmp`.
+4. **Resources:** memory limits for Argo CD, Cilium and Hubble in their Helm values, a `LimitRange` with a default memory limit and a `ResourceQuota` in `media`.
+5. **Admission policy as code:** `ValidatingAdmissionPolicy` (built into Kubernetes, no extra component) for the conventions in AGENTS.md: `runAsNonRoot`, drop ALL, seccomp `RuntimeDefault`, memory limit, no `:latest`, no privileged, hostPath only from an allow-list. Start with `Warn` and `Audit`, then `Deny`. Kyverno only if mutation or image signature checks are needed later.
+6. **Argo CD:** AppProjects `infra` and `apps` with a fixed list of destination namespaces and allowed cluster resources, set by the ApplicationSet. Lock the `default` project (no destinations). Check `anonymous.enabled` is off, I did not check it.
+7. **Secrets at rest:** confirm Talos encrypts Secrets in etcd (`secretboxEncryptionSecret`), I did not check it.
+8. **Later:** Renovate `pinDigests`, image signature verification (cosign), Trivy Operator, Tetragon (already in the ideas list).
+
+## Suggested order
+
+1. Quick wins: HTTP redirect, no ServiceAccount token on media pods, PodSecurity labels in `warn` mode, memory limits, `LimitRange`.
+2. `media` network policies: audit mode, then enforce.
+3. NFS through PV and PVC, `media` on `restricted`.
+4. Network policies for the other namespaces.
+5. Admission policies in warn mode, then deny.
+6. Argo CD projects.
+7. Talos ingress firewall.
+8. Later items.
+
+## Not validated
+
+All proposals above. In particular:
+
+- the Gateway traffic is matched by the `ingress` entity
+- external peers on 6881 arrive as `world` with `externalTrafficPolicy: Local`
+- the Cilium audit-mode command
+- the exact ports each arr app needs (check with Hubble before enforcing)
+- how the Talos firewall interacts with the Cilium LoadBalancer ports
+- the ValidatingAdmissionPolicy expressions
