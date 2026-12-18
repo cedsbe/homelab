@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: configarr
+spec:
+  schedule: "30 4 * * *"
+  timeZone: America/Toronto
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: configarr
+              image: ghcr.io/raydak-labs/configarr:1.43.0@sha256:dbd8ae0be2f5a4caaaa0299297f12008adb26aa1ae32f4adbb5bcf06f4dee040
+              env:
+                - name: TZ
+                  value: America/Toronto
+                - name: HOME
+                  value: /tmp
+                # Dry run: prints the diff, writes nothing. Remove this variable once the diff looks right.
+                - name: DRY_RUN
+                  value: "true"
+              envFrom:
+                - secretRef:
+                    name: configarr-env
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: config
+                  mountPath: /app/config/config.yml
+                  subPath: config.yml
+                - name: repos
+                  mountPath: /app/repos
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              configMap:
+                name: configarr-config
+            - name: repos
+              persistentVolumeClaim:
+                claimName: configarr-repos
+            - name: tmp
+              emptyDir: {}

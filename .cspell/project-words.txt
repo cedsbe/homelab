@@ -61,3 +61,14 @@ qbittorrent
 hardlink
 automount
 secretbox
+bluray
+clonarr
+configarr
+emby
+mediainfo
+notifiarr
+recyclarr
+remux
+solverr
+webdl
+raydak

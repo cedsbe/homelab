@@ -1,0 +1,11 @@
+# Cache of the cloned TRaSH Guides and Recyclarr templates, so each run does not clone again
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: configarr-repos
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: openebs-hostpath
+  resources:
+    requests:
+      storage: 1Gi

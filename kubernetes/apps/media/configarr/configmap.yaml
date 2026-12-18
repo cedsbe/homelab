@@ -1,0 +1,84 @@
+# Configarr pushes this desired state into Radarr and Sonarr (quality sizes, profiles, custom formats).
+# Sizes are MB per minute of runtime. Radarr cap 33 MB/min = about 4 GB for a 2 h movie.
+# Plan and reasons: docs/media-quality.md
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configarr-config
+data:
+  config.yml: |
+    trashGuideUrl: https://github.com/TRaSH-Guides/Guides
+
+    radarr:
+      radarr:
+        base_url: http://radarr:7878
+        api_key: !env RADARR_API_KEY
+
+        quality_definition:
+          type: movie
+          qualities:
+            - quality: WEBDL-1080p
+              min: 12.5
+              preferred: 22
+              max: 33
+            - quality: WEBRip-1080p
+              min: 12.5
+              preferred: 22
+              max: 33
+            - quality: Bluray-1080p
+              min: 20
+              preferred: 26
+              max: 33
+            - quality: WEBDL-720p
+              min: 12.5
+              preferred: 15
+              max: 25
+            - quality: Bluray-720p
+              min: 12.5
+              preferred: 15
+              max: 25
+
+        include:
+          - template: radarr-quality-profile-hd-bluray-web
+          - template: radarr-custom-formats-hd-bluray-web
+
+        custom_formats:
+          # x265 (HD): TRaSH default is -10000 (blocked). Allowed here because it saves space.
+          - trash_ids:
+              - dc98083864ea246d05a42df0d05f81cc
+            assign_scores_to:
+              - name: HD Bluray + WEB
+                score: 0
+
+    sonarr:
+      sonarr:
+        base_url: http://sonarr:8989
+        api_key: !env SONARR_API_KEY
+
+        quality_definition:
+          type: series
+          qualities:
+            - quality: WEBDL-1080p
+              min: 15
+              preferred: 20
+              max: 30
+            - quality: WEBRip-1080p
+              min: 15
+              preferred: 20
+              max: 30
+            - quality: WEBDL-720p
+              min: 10
+              preferred: 12
+              max: 20
+
+        include:
+          - template: sonarr-v4-quality-profile-web-1080p
+          - template: sonarr-v4-custom-formats-web-1080p
+
+        custom_formats:
+          # x265 (HD): same reasoning as Radarr
+          - trash_ids:
+              - 47435ece6b99a0b477caf360e79ba0bb
+            assign_scores_to:
+              - name: WEB-1080p
+                score: 0

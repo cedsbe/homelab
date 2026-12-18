@@ -54,6 +54,11 @@ Order matters: each item depends on the ones before it.
   - [ ] Argo CD projects `infra` and `apps`, lock the `default` project
   - [ ] Talos ingress firewall (last, lockout risk)
 - [x] Intel GPU device plugin for Jellyfin QSV
+- [ ] Media quality and size defaults for a 2 TB NAS (plan, numbers and open decisions in [media-quality.md](media-quality.md)):
+  - [x] Decided: cap 33 MB/min, x265 allowed, Configarr for config as code (CronJob in dry-run until the diff is reviewed)
+  - [ ] Quality definitions, TRaSH profiles and custom formats, naming (new downloads only)
+  - [ ] Seed limits for TorrentLeech, qBittorrent categories and save paths
+  - [ ] Import the existing library as unmonitored, then test one movie and one episode end to end
 - [ ] Tailscale subnet router advertising only the Gateway /32
 - [ ] Later: VolSync backups (NAS and R2, test a restore), VictoriaMetrics, tuppr, external-dns
 
