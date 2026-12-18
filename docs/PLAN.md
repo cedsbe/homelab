@@ -22,12 +22,13 @@ Status: scaffold only. Nothing has been applied to a cluster and no YAML has bee
 - [x] Write `talos/topf.yaml` following the topf docs (pin the topf version)
 - [ ] Apply config, bootstrap etcd, fetch kubeconfig
 
-## 3. Network checks (Rogers Xfinity gateway)
+## 3. Network (Rogers gateway in bridge mode, UniFi Dream Router 7)
 
 - [x] Confirm subnet and DHCP range
-- [ ] `nslookup jellyfin.k8s.ghiot.ca` returns the private Gateway IP (DNS rebinding protection)
-- [ ] Check Advanced Security does not block LAN traffic
-- [ ] Reserve a DHCP lease or static IP for the node
+- [x] Rogers gateway in bridge mode, UDR7 routing the same `10.0.0.0/24`, DHCP `10.0.0.64` to `10.0.0.127`
+- [x] `jellyfin.k8s.ghiot.ca` resolves to the private Gateway IP at home, through every resolver tested (the Rogers rebinding protection is gone, no local DNS record needed)
+- [x] Static IP for the node (`10.0.0.128`, outside the DHCP range)
+- [x] Port forward `6881` TCP and UDP on the UDR7 to the qBittorrent peer Service (`10.0.0.205`)
 
 ## 4. Add to the repo
 
@@ -54,14 +55,6 @@ Order matters: each item depends on the ones before it.
 ## 6. Open decisions
 
 - Where Home Assistant runs: separate device (recommended), a VM on the Synology if it supports Virtual Machine Manager, or in-cluster with `hostNetwork: true`. Depends on the Synology model.
-- How devices at home resolve `*.k8s.ghiot.ca`. The Rogers gateway strips private IPv4 addresses from DNS answers (rebinding protection, cannot be disabled, also affects queries to `1.1.1.1`), and its DHCP cannot be disabled or told to hand out another DNS server (only the address range can be changed). For now: `/etc/hosts` on the Mac. Tailscale for access away from home is needed either way.
-  - **Own router**, Rogers gateway in bridge mode, local DNS record for the wildcard. Cleanest, costs hardware.
-    - Chosen and bought: **UniFi Dream Router 7** (UDR7). Wi-Fi 7 and 2.5G ports included, a second access point only if coverage is poor.
-    - Before the switch: test bridge mode on the Rogers gateway's 2.5G port (speed test), and check nothing needed depends on the Rogers Wi-Fi.
-    - Keep `10.0.0.0/24` so nothing in the repo changes. Set the DHCP range to end before `.128` (for example `.50` to `.127`), so `.128` (node), `.200-.220` (Cilium pool) and `.250` (NAS) are never handed out.
-    - Add the local DNS record for `*.k8s.ghiot.ca` to `10.0.0.200` and drop the `/etc/hosts` entries. Wildcard records are not officially confirmed on UniFi. Fallback: one record per app, automated with external-dns and its UniFi webhook.
-    - Move the qBittorrent port forward (`6881`, TCP and UDP, to `10.0.0.205`) to the UDR7.
-  - **Public `AAAA` record** pointing to the node, plus a host-network proxy to the Gateway (LAN clients only) and a dynamic DNS updater for prefix changes. Free, IPv6 devices only. IPv6 answers were tested to pass the router, the full path was not. Prototype first and verify it is not reachable from the internet.
 - Whether to add External Secrets with Azure Key Vault later (optional exercise)
 
 ## 7. Ideas for later
