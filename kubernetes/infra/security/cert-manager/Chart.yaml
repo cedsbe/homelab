@@ -3,5 +3,5 @@ name: cert-manager
 version: 0.0.0 # wrapper chart, not published
 dependencies:
   - name: cert-manager
-    version: v1.21.3 # after a change run: task helm:deps (commit Chart.lock)
+    version: v1.22.0 # after a change run: task helm:deps (commit Chart.lock)
     repository: https://charts.jetstack.io
