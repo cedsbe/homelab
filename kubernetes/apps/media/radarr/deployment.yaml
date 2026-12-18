@@ -27,7 +27,8 @@ spec:
           ports:
             - { name: http, containerPort: 7878 }
           readinessProbe:
-            httpGet: { path: /ping, port: http }
+            # Host: localhost is always accepted, even when AllowedHosts is set in the app
+            httpGet: { path: /ping, port: http, httpHeaders: [{ name: Host, value: localhost }] }
           resources:
             requests: { cpu: 50m, memory: 256Mi }
             limits: { memory: 1Gi }
