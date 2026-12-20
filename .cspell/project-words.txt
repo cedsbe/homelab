@@ -74,3 +74,13 @@ webdl
 raydak
 tmdb
 tvdb
+azuread
+bypne
+carlpett
+sttfbackendisxuq
+Taskfiles
+tflint
+tfstate
+tfvars
+toset
+westeurope
