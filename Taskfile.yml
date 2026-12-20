@@ -128,6 +128,14 @@ tasks:
     cmds:
       - kubeseal --format yaml < {{.CLI_ARGS}}
 
+  tf:init:
+    desc: "Terraform init. Usage: task tf:init DIR=cloudflare"
+    requires:
+      vars: [DIR]
+    dir: terraform/{{.DIR}}
+    cmds:
+      - sops exec-env secrets.sops.env 'terraform init -input=false'
+
   tf:plan:
     desc: "Terraform plan. Usage: task tf:plan DIR=cloudflare"
     requires:
@@ -135,3 +143,12 @@ tasks:
     dir: terraform/{{.DIR}}
     cmds:
       - sops exec-env secrets.sops.env 'terraform plan'
+
+  tf:apply:
+    desc: "Terraform apply. Usage: task tf:apply DIR=cloudflare"
+    requires:
+      vars: [DIR]
+    dir: terraform/{{.DIR}}
+    interactive: true
+    cmds:
+      - sops exec-env secrets.sops.env 'terraform apply'
