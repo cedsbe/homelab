@@ -40,7 +40,7 @@ Findings:
 - Zone settings are almost identical on the four zones: `ssl=full` (except **`ghiot.net`: `flexible`**), `always_use_https=off`, `min_tls_version=1.0`, `automatic_https_rewrites=on`, `security_level=medium`, TLS 1.3, HTTP/3, IPv6, email obfuscation and browser check on. **DNSSEC is disabled** on all four. Tighten in code once the plan is empty: `min_tls_version = "1.2"`, `always_use_https = "on"` on the zones with web traffic, `ssl = "full"` (or strict if the origin has a valid certificate) for `ghiot.net`, because `flexible` sends proxied traffic to `home.ghiot.net` in clear text. DNSSEC needs the DS record added at the registrar (OVH for `ghiot.be`), so enable it as a separate step.
 - `ghiot.be` apex A record is proxied, its `www` CNAME points to the Static Web App host (not proxied).
 
-### Manual changes already made (2026-12-19), so the state has drift
+### Manual changes already made (2026-12-19), so the state had drift (resolved, see below)
 
 - The Key Vault firewall is removed (no IP rule, default action allow). Terraform still wants `default_action = "Deny"` and the DynDNS IP rule.
 - The `n8n Outlook Integration` app (and its service principal) was deleted, as were the Key Vault secrets `n8n-outlook-client-id` and `n8n-outlook-client-secret`. They sit in soft delete, and purge protection means the names stay reserved for the retention period. The vault now holds no secrets.
@@ -267,3 +267,9 @@ Local applies are enough to finish the move. When CI is added:
 - That every plan is empty after the copy, in particular for `landing` (`repository_token` is not in state the same way) and for the Key Vault secrets.
 - The Cloudflare v5 data source arguments and import ID formats.
 - The email routing rule addresses (types and counts known), and how the Cloudflare v5 provider represents the settings above.
+
+## Progress
+
+- 2026-12-19, `cloudflare`: moved, plan empty, `ghiot.ca`, email routing and zone settings added. Done except DNSSEC.
+- 2026-12-19, `azure` (state key `global.tfstate`): moved. The n8n app, its service principal, password and Key Vault secrets, plus `local_file.backend_config`, were forgotten by state with `removed` blocks (nothing destroyed). The DynDNS lookup, the `dns` and `local` providers and the Key Vault firewall block are gone from the code. The only change applied was the `Scope = global` tag on the storage account. The plan is empty. Still open here: Phase 3 hardening of the storage account, and `required_version` is now `~> 1.15`.
+- `landing`: not started.

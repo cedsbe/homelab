@@ -86,3 +86,5 @@ toset
 westeurope
 hlbear
 DNSSEC
+aztfmod
+azurecaf
