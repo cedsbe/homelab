@@ -106,6 +106,15 @@ uv = { path = ".mise/locks/azure-cli/2.94.1~a837e014", digest = "sha256:9f0e8b7a
 dependency_prereleases = "allow"
 with = '["pip"]'
 
+[[tools.cloudflare-cf]]
+version = "1.2.0"
+aube = { path = ".mise/locks/cloudflare-cf/1.2.0", digest = "sha256:9cf8eaf7ed0007d7212f88410d4af6edd82adcd82bfc2f8b7dbee3761039a2a5" }
+backend = "npm:cf"
+specifiers = ["1.2.0"]
+
+[tools.cloudflare-cf.provenance]
+repository = "github.com/cloudflare/cf"
+
 [[tools.cspell]]
 version = "10.7.0"
 aube = { path = ".mise/locks/cspell/10.7.0", digest = "sha256:b326aec92a9027ab4b466f0e68db1bd43109865979bf4c493855c84acc4dda9a" }

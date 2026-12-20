@@ -3,6 +3,7 @@
 age = "latest"
 argocd = "latest"
 azure-cli = "2.94.1"
+cloudflare-cf = "1.2.0"
 cspell = "latest"
 helm = "latest"
 helmfile = "latest"
