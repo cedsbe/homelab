@@ -64,13 +64,15 @@ Order matters: each item depends on the ones before it.
 - [ ] Tailscale subnet router advertising only the Gateway /32
 - [ ] Later: VolSync backups (NAS and R2, test a restore), VictoriaMetrics, tuppr, external-dns
 
-## 5. Before archiving `cedsbe/home-infra`
+## 5. Archiving `cedsbe/home-infra` (done 2026-12-20)
 
-- [ ] Move live Terraform (Cloudflare, Azure) to `terraform/`, keep the state keys
-- [ ] Update Azure OIDC federated credential subjects for the new repo name and ID
-- [ ] Disable Renovate there and close its PRs
-- [ ] Rotate active tokens or make the repo private (encrypted git-crypt blobs stay visible in a public repo)
-- [ ] Add a README link to the new repo, then `gh repo archive cedsbe/home-infra`
+- [x] Live Terraform moved to `terraform/` (cloudflare, azure, landing), same state keys, plans empty. Details in [TF-MOVE.md](TF-MOVE.md)
+- [x] New limited GitHub OIDC identities for this repo (plan and apply), old app removed
+- [x] Renovate disabled there and its PRs closed
+- [x] Old secrets: the Cloudflare token and the GitHub token were already invalid, n8n went with its app, Pocket ID and Argo CD died with the old cluster and were not reused
+- [x] README link added, repository archived
+- [ ] Optional: make `home-infra` private (the git-crypt blobs and history stay readable by anyone holding the old key)
+- [ ] CI for Terraform here: create the GitHub `production` environment and the workflow that uses the two OIDC identities
 
 ## 6. Open decisions
 
