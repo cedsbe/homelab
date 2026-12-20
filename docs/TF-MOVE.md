@@ -208,7 +208,7 @@ Add the matching entry to `records_public` first. `terraform plan -generate-conf
 Local applies are enough to finish the move. When CI is added:
 
 - [ ] Get the new repo ID: `gh api repos/cedsbe/homelab --jq .id`. The current federated credentials use the immutable form `repo:cedsbe@8707686/home-infra@1032130197:...`, which will not match homelab.
-- [ ] Two identities instead of one:
+- [x] Two identities instead of one (done, with narrower rights than this table, see Progress):
 
 | Identity | Federated subject | Rights |
 |---|---|---|
@@ -271,5 +271,7 @@ Local applies are enough to finish the move. When CI is added:
 ## Progress
 
 - 2026-12-19, `cloudflare`: moved, plan empty, `ghiot.ca`, email routing and zone settings added. Done except DNSSEC.
-- 2026-12-19, `azure` (state key `global.tfstate`): moved. The n8n app, its service principal, password and Key Vault secrets, plus `local_file.backend_config`, were forgotten by state with `removed` blocks (nothing destroyed). The DynDNS lookup, the `dns` and `local` providers and the Key Vault firewall block are gone from the code. The only change applied was the `Scope = global` tag on the storage account. The plan is empty. Still open here: Phase 3 hardening of the storage account, and `required_version` is now `~> 1.15`.
+- 2026-12-19, `azure` (state key `global.tfstate`): moved. The n8n app, its service principal, password and Key Vault secrets, plus `local_file.backend_config`, were forgotten by state with `removed` blocks (nothing destroyed). The DynDNS lookup, the `dns` and `local` providers and the Key Vault firewall block are gone from the code. The only change applied was the `Scope = global` tag on the storage account. The plan is empty. `required_version` is now `~> 1.15`.
+- 2026-12-19, `azure` storage account hardening: shared key access off, Entra ID default, TLS 1.2 minimum, no public blobs, blob versioning and 30 day soft delete in code (`storage_use_azuread = true` in the provider). The state still works for `azure` and `cloudflare`.
+- 2026-12-19, `azure` OIDC for CI (`github_oidc_homelab.tf`), limited access, no secrets: **tf-plan** (`pull_request` on homelab): Reader on the subscription, Storage Blob Data Contributor on the `tf-backend` container only (needed for the state lease), Graph `Application.Read.All` and `RoleManagement.Read.Directory`. **tf-apply** (`environment:production`): Contributor on `home-infra-rg-landing` only, plus the same state container role. The `azure` stack itself is applied locally by the owner, never from CI, so neither identity can change the state account, Key Vault or identities. The subjects use the immutable `repo:cedsbe@8707686/homelab@1495567962` form. Client IDs are outputs of the stack. Not done yet: the GitHub `production` environment, the workflow, and removing the old home-infra app (`GitHub OIDC Integration`, subscription Contributor plus the Application Administrator role), which can go once homelab CI works.
 - `landing`: not started.

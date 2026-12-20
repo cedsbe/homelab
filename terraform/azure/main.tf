@@ -44,6 +44,25 @@ resource "azurerm_storage_account" "backend" {
   account_replication_type = "LRS"
   tags                     = var.tags
 
+  # Hardening: the state is read and written with Entra ID only (use_azuread_auth in the backend)
+  shared_access_key_enabled       = false
+  default_to_oauth_authentication = true
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  # The state must be recoverable after a bad apply or an accidental delete
+  blob_properties {
+    versioning_enabled = true
+
+    delete_retention_policy {
+      days = 30
+    }
+
+    container_delete_retention_policy {
+      days = 30
+    }
+  }
+
   lifecycle {
     prevent_destroy = true
   }
