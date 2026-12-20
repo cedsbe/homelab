@@ -101,4 +101,26 @@ records_public = {
     content   = "\"v=DMARC1; p=none; rua=mailto:51ca84ce53474000a0ab0ddd657fa73f@dmarc-reports.cloudflare.net\""
     proxied   = false
   }
+
+  # ghiot.ca zone records. The MX and DKIM records of Email Routing are read only
+  # and owned by cloudflare_email_routing_settings, so they are not listed here.
+  "k8s.ghiot.ca_wildcard" = {
+    zone_name = "ghiot.ca"
+    name      = "*.k8s.ghiot.ca"
+    type      = "A"
+    comment   = "Private Gateway IP"
+    content   = "10.0.0.200"
+    ttl       = 1 # automatic
+    proxied   = false
+  }
+
+  "ghiot.ca_txt_spf" = {
+    zone_name = "ghiot.ca"
+    name      = "ghiot.ca"
+    type      = "TXT"
+    comment   = "SPF record for ghiot.ca (Cloudflare Email Routing)"
+    content   = "\"v=spf1 include:_spf.mx.cloudflare.net ~all\""
+    ttl       = 1 # automatic
+    proxied   = false
+  }
 }

@@ -187,7 +187,7 @@ data "cloudflare_zone" "this" {
 
 and `zone_id = data.cloudflare_zone.this[each.value.zone_name].zone_id` in the records. The values are identical, so the plan stays empty. Check the exact data source arguments for the pinned provider (5.22.0).
 - [ ] **Private records:** review `records_private`. Records that are not sensitive move to `cloudflare.auto.tfvars`. The rest stay in `secrets.sops.env`, or move to a `records.sops.yaml` read with the `carlpett/sops` provider.
-- [ ] **ghiot.ca:** it is not in Terraform today. The `*.k8s.ghiot.ca` record that points to the Gateway (`10.0.0.200`) was created by hand. Import the zone and that record:
+- [x] **ghiot.ca (done 2026-12-19):** the wildcard `*.k8s.ghiot.ca` and the SPF TXT are imported and managed (`cloudflare.auto.tfvars`). It was not in Terraform before. The `*.k8s.ghiot.ca` record that points to the Gateway (`10.0.0.200`) was created by hand. Import the zone and that record:
 
 ```hcl
 import {
@@ -197,7 +197,7 @@ import {
 ```
 
 Add the matching entry to `records_public` first. `terraform plan -generate-config-out=generated.tf` helps for the zone itself. Leave the `_acme-challenge` TXT records alone: cert-manager creates and deletes them.
-- [ ] **Email routing (ghiot.ca and ghiot.net):** it is on in both and decided to be managed. Import `cloudflare_email_routing_settings`, every `cloudflare_email_routing_rule` and the catch-all (`cloudflare_email_routing_catch_all`), plus the MX, SPF and DKIM records Cloudflare created. Destination addresses are personal data: keep the rule list in `secrets.sops.env` or a sops file (not in a plain `.auto.tfvars`), and make sure each destination address is already verified in Cloudflare.
+- [x] **Email routing (ghiot.ca and ghiot.net), done 2026-12-19:** settings, the 7 forwarding rules and the disabled drop catch-all are imported (`email_routing.tf`, rule list in `secrets.sops.env` as `TF_VAR_email_routing_rules`). The MX and DKIM records are read only and owned by the settings resource, so they are not managed separately. Original plan: it is on in both and decided to be managed. Import `cloudflare_email_routing_settings`, every `cloudflare_email_routing_rule` and the catch-all (`cloudflare_email_routing_catch_all`), plus the MX, SPF and DKIM records Cloudflare created. Destination addresses are personal data: keep the rule list in `secrets.sops.env` or a sops file (not in a plain `.auto.tfvars`), and make sure each destination address is already verified in Cloudflare.
 - [ ] **hlbear.xyz:** import the zone (no records). **lxcare.be:** not managed, leave it alone and do not add it to the data source lookup.
 - [ ] **Zone settings:** read the current settings of each managed zone (`cf zones settings ...`) and put the ones you care about (SSL mode, always HTTPS, DNSSEC) in code so a plan stays empty.
 - [ ] **Ownership of k8s.ghiot.ca:** if external-dns comes later, give it `k8s.ghiot.ca` only (with a TXT owner) and remove the wildcard from Terraform at that time. One owner per name.
