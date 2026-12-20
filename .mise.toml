@@ -2,6 +2,7 @@
 # Pin exact versions, then run `mise lock`.
 age = "latest"
 argocd = "latest"
+azure-cli = "2.94.1"
 cspell = "latest"
 helm = "latest"
 helmfile = "latest"
@@ -12,6 +13,7 @@ sops = "latest"
 talosctl = "latest"
 task = "latest"
 terraform = "latest"
+uv = "0.14.0"
 "github:postfinance/topf" = "0.6.2"
 
 [env]
