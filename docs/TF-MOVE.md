@@ -34,7 +34,7 @@ Findings:
 
 ### Cloudflare facts (read with `cf` on 2026-12-19)
 
-- Five zones, all active: `ghiot.be`, `ghiot.ca`, `ghiot.net`, `lxcare.be`, `hlbear.xyz`. Only `ghiot.be` and `ghiot.net` come from Terraform today. Decision: **`lxcare.be` stays out of Terraform** (12 records, Microsoft 365 mail and a proxied site). Everything else is managed: DNS records and email routing for `ghiot.be`, `ghiot.net` and `ghiot.ca`, and the `hlbear.xyz` zone itself (it has no records).
+- Four zones in scope, all active: `ghiot.be`, `ghiot.ca`, `ghiot.net` and `hlbear.xyz`. Only `ghiot.be` and `ghiot.net` came from Terraform before. All four are managed now: DNS records and email routing for `ghiot.be`, `ghiot.net` and `ghiot.ca`, and the zone settings of all four. `hlbear.xyz` has no records.
 - `ghiot.ca` has 6 records: the wildcard `*.k8s.ghiot.ca` A record to `10.0.0.200` (comment "Private Gateway IP", TTL auto, not proxied), three MX records, the SPF TXT and one DKIM TXT of Cloudflare email routing. Nothing else, no `_acme-challenge` at this moment.
 - Email routing is **on** for both `ghiot.ca` with 1 forwarding rule (`ghiot.ca`) and 6 forwarding rules (`ghiot.net`), each matching one literal `to` address. The catch-all is disabled with action `drop` in both zones, so unknown addresses are rejected. Nothing in Terraform manages it, so import `cloudflare_email_routing_settings` and the rules, or keep it manual on purpose. The MX, SPF and DKIM records Cloudflare created for it are the records to import for these zones.
 - Zone settings are almost identical on the four zones: `ssl=full` (except **`ghiot.net`: `flexible`**), `always_use_https=off`, `min_tls_version=1.0`, `automatic_https_rewrites=on`, `security_level=medium`, TLS 1.3, HTTP/3, IPv6, email obfuscation and browser check on. **DNSSEC is disabled** on all four. Tighten in code once the plan is empty: `min_tls_version = "1.2"`, `always_use_https = "on"` on the zones with web traffic, `ssl = "full"` (or strict if the origin has a valid certificate) for `ghiot.net`, because `flexible` sends proxied traffic to `home.ghiot.net` in clear text. DNSSEC needs the DS record added at the registrar (OVH for `ghiot.be`), so enable it as a separate step.
@@ -75,7 +75,7 @@ terraform/
     backend.tf  providers.tf  main.tf  azuread_github_oidc.tf  azuread_n8n_outlook.tf
     variables.tf  outputs.tf  azure.auto.tfvars  secrets.sops.env  .terraform.lock.hcl
   landing/      # Static Web App for www.ghiot.be
-  cloudflare/   # zones, DNS and email routing: ghiot.be, ghiot.net, ghiot.ca, hlbear.xyz (not lxcare.be)
+  cloudflare/   # zones, DNS and email routing: ghiot.be, ghiot.net, ghiot.ca, hlbear.xyz
   .tflint.hcl
 ```
 
@@ -176,7 +176,7 @@ One change per PR, each with its own plan.
 
 ## Phase 4: Cloudflare
 
-- [ ] **Zone IDs:** replace `var.zone_ids` with lookups, so they leave the secrets file:
+- [x] **Zone IDs (done 2026-12-19):** replace `var.zone_ids` with lookups, so they leave the secrets file:
 
 ```hcl
 data "cloudflare_zone" "this" {
@@ -198,8 +198,8 @@ import {
 
 Add the matching entry to `records_public` first. `terraform plan -generate-config-out=generated.tf` helps for the zone itself. Leave the `_acme-challenge` TXT records alone: cert-manager creates and deletes them.
 - [x] **Email routing (ghiot.ca and ghiot.net), done 2026-12-19:** settings, the 7 forwarding rules and the disabled drop catch-all are imported (`email_routing.tf`, rule list in `secrets.sops.env` as `TF_VAR_email_routing_rules`). The MX and DKIM records are read only and owned by the settings resource, so they are not managed separately. Original plan: it is on in both and decided to be managed. Import `cloudflare_email_routing_settings`, every `cloudflare_email_routing_rule` and the catch-all (`cloudflare_email_routing_catch_all`), plus the MX, SPF and DKIM records Cloudflare created. Destination addresses are personal data: keep the rule list in `secrets.sops.env` or a sops file (not in a plain `.auto.tfvars`), and make sure each destination address is already verified in Cloudflare.
-- [ ] **hlbear.xyz:** import the zone (no records). **lxcare.be:** not managed, leave it alone and do not add it to the data source lookup.
-- [ ] **Zone settings:** read the current settings of each managed zone (`cf zones settings ...`) and put the ones you care about (SSL mode, always HTTPS, DNSSEC) in code so a plan stays empty.
+- [x] **hlbear.xyz:** looked up and given the zone settings (no records, so nothing else to manage; the zone is not imported as a resource).
+- [x] **Zone settings (done 2026-12-19):** `zone_settings.tf` sets `min_tls_version = 1.2`, `always_use_https = on` and `ssl = full` on the four zones (`ghiot.net` was `flexible`). The zones themselves are not Terraform resources, only looked up by name, so a mistake cannot destroy one. DNSSEC is still open: it needs the DS record at the registrar. Original item: read the current settings of each managed zone (`cf zones settings ...`) and put the ones you care about (SSL mode, always HTTPS, DNSSEC) in code so a plan stays empty.
 - [ ] **Ownership of k8s.ghiot.ca:** if external-dns comes later, give it `k8s.ghiot.ca` only (with a TXT owner) and remove the wildcard from Terraform at that time. One owner per name.
 - [ ] **www CNAME:** today it hardcodes the Static Web App hostname. It is fixed for free when `landing` merges into a stack that can reference `default_host_name` (see Later).
 

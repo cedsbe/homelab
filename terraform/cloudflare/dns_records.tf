@@ -6,7 +6,7 @@
 resource "cloudflare_dns_record" "public" {
   for_each = var.records_public
 
-  zone_id  = var.zone_ids[each.value.zone_name]
+  zone_id  = local.zone_ids[each.value.zone_name]
   name     = each.value.name
   ttl      = each.value.ttl
   type     = each.value.type
@@ -20,7 +20,7 @@ resource "cloudflare_dns_record" "public" {
 resource "cloudflare_dns_record" "private" {
   for_each = var.records_private
 
-  zone_id  = var.zone_ids[each.value.zone_name]
+  zone_id  = local.zone_ids[each.value.zone_name]
   name     = each.value.name
   ttl      = each.value.ttl
   type     = each.value.type

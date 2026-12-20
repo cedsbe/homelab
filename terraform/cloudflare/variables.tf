@@ -1,16 +1,3 @@
-variable "zone_ids" {
-  description = "Map of domain names to their Cloudflare zone IDs"
-  type        = map(string)
-  sensitive   = true
-
-  validation {
-    condition = alltrue([
-      for zone_id in values(var.zone_ids) : can(regex("^[a-f0-9]{32}$", zone_id))
-    ])
-    error_message = "Zone IDs must be 32-character hexadecimal strings."
-  }
-}
-
 variable "records_public" {
   type = map(object({
     zone_name = string
@@ -22,7 +9,7 @@ variable "records_public" {
     proxied   = optional(bool, false)
     priority  = optional(number, null)
   }))
-  description = "A map of DNS records that can be committed to Git. Supports all zones configured in zone_ids."
+  description = "A map of DNS records that can be committed to Git. Supports the zones looked up in zones.tf."
   default     = {}
 }
 
@@ -37,7 +24,7 @@ variable "records_private" {
     proxied   = optional(bool, false)
     priority  = optional(number, null)
   }))
-  description = "A map of DNS records that must be kept private. Supports all zones configured in zone_ids."
+  description = "A map of DNS records that must be kept private. Supports the zones looked up in zones.tf."
   default     = {}
 }
 

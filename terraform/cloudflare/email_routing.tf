@@ -12,13 +12,13 @@ locals {
 resource "cloudflare_email_routing_settings" "this" {
   for_each = local.email_routing_zones
 
-  zone_id = var.zone_ids[each.key]
+  zone_id = local.zone_ids[each.key]
 }
 
 resource "cloudflare_email_routing_rule" "this" {
   for_each = var.email_routing_rules
 
-  zone_id  = var.zone_ids[each.value.zone_name]
+  zone_id  = local.zone_ids[each.value.zone_name]
   name     = each.value.name
   enabled  = each.value.enabled
   priority = each.value.priority
@@ -39,7 +39,7 @@ resource "cloudflare_email_routing_rule" "this" {
 resource "cloudflare_email_routing_catch_all" "this" {
   for_each = local.email_routing_zones
 
-  zone_id = var.zone_ids[each.key]
+  zone_id = local.zone_ids[each.key]
   name    = ""
   enabled = false
 
