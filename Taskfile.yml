@@ -128,6 +128,21 @@ tasks:
     cmds:
       - kubeseal --format yaml < {{.CLI_ARGS}}
 
+  backup:config:
+    desc: "Back up the /config volume of a media app to ~/homelab-backups. Usage: task backup:config APP=sonarr"
+    requires:
+      vars: [APP]
+    cmds:
+      - scripts/backup-config.sh '{{.APP}}'
+
+  restore:config:
+    desc: "Restore a media app config from a backup tar, asks to confirm. Usage: task restore:config APP=sonarr FILE=<tar> [DRY=--dry-run]"
+    requires:
+      vars: [APP, FILE]
+    interactive: true
+    cmds:
+      - scripts/restore-config.sh '{{.APP}}' '{{.FILE}}' {{.DRY}}
+
   seal:value:
     desc: "Seal one secret value typed (hidden) in the terminal. Usage: task seal:value NAME=cloudflare-api-token NAMESPACE=cert-manager KEY=api-token OUT=path/to/sealed.yaml"
     requires:
