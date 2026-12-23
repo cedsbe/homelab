@@ -72,7 +72,8 @@ Order matters: each item depends on the ones before it.
 - [x] Old secrets: the Cloudflare token and the GitHub token were already invalid, n8n went with its app, Pocket ID and Argo CD died with the old cluster and were not reused
 - [x] README link added, repository archived
 - [ ] Optional: make `home-infra` private (the git-crypt blobs and history stay readable by anyone holding the old key)
-- [ ] CI for Terraform here: create the GitHub `production` environment and the workflow that uses the two OIDC identities
+- [x] GitHub managed with Terraform (`terraform/github`, public repositories only): repo settings, a ruleset on `main` (no force push or deletion, linear history), the `production` environment
+- [ ] CI for Terraform here: the workflow that uses the two OIDC identities and the `production` environment
 
 ## 6. Open decisions
 
