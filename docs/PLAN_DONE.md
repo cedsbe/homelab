@@ -70,3 +70,8 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - UI at `argocd.k8s.ghiot.ca` through the `internal` Gateway (chart `server.httproute`, `server.insecure` behind the Gateway TLS)
 - `task seal:value` (`scripts/seal-secret.sh`): seal one secret typed with hidden input, nothing in history, arguments or files (2026-12-23)
 - Argo CD notifications to Slack `#homelab-alerts` (2026-12-23): triggers `on-health-degraded` and `on-sync-failed` for every app, bot token as a SealedSecret (`argocd-notifications-secret`, key `slack-token`) in the Argo CD wrapper chart. A test message was delivered (2026-12-23). A real alert (a Degraded app or a failed sync) has not happened yet
+
+## Rollback groundwork (2026-12-23)
+
+- `docs/runbook-rollback.md`: notice, pin to the last good commit, revert in git, restore the data
+- `task backup:config APP=<app>` (tar of the `/config` volume to `~/homelab-backups`, 0600) and `task restore:config APP=<app> FILE=<tar>` (confirms, takes a safety backup, scales to 0, extracts from a helper pod, scales to 1). The backup and the `--dry-run` restore were run on Sonarr, Radarr and Prowlarr. The real restore was not run
