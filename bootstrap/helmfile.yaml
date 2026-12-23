@@ -1,4 +1,5 @@
-# One-time bootstrap. Cilium is then adopted by Argo CD (kubernetes/infra/network/cilium, manual sync).
+# One-time bootstrap. Cilium and Argo CD are then adopted by Argo CD (kubernetes/infra/network/cilium and
+# kubernetes/infra/system/argocd, both manual sync).
 repositories:
   - name: cilium
     url: https://helm.cilium.io
@@ -20,7 +21,6 @@ releases:
     chart: ../kubernetes/infra/network/cilium # same wrapper chart Argo CD uses
   - name: argocd
     namespace: argocd
-    chart: argo/argo-cd
-    version: 10.20.13
+    chart: ../kubernetes/infra/system/argocd # same wrapper chart Argo CD uses to manage itself
     needs: [kube-system/cilium]
     createNamespace: true
