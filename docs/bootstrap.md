@@ -39,3 +39,7 @@ Argo CD manages itself: `kubernetes/infra/system/argocd` is a wrapper chart (man
   Triggers: `on-health-degraded` and `on-sync-failed`, for every app. The bot token (`xoxb-`) is the SealedSecret
   `kubernetes/infra/system/argocd/templates/notifications-secret.yaml`. To rotate it:
   `task seal:value NAME=argocd-notifications-secret NAMESPACE=argocd KEY=slack-token OUT=kubernetes/infra/system/argocd/templates/notifications-secret.yaml`
+  First cutover on a cluster that already has the Helm-created (empty) secret: the sealed-secrets controller refuses
+  to replace a secret it does not own and gives up. Delete that empty secret, then delete the `SealedSecret` and sync
+  again, and restart the notifications controller. A fresh cluster does not need this.
+  Test: `argocd admin notifications template notify app-health-degraded <app> --recipient slack:homelab-alerts --namespace argocd`
