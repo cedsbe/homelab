@@ -103,7 +103,6 @@ Goal: a PR comment that summarizes what changed (release notes, breaking changes
   - Reuse the steps of `lint.yml` (checkout without credentials, `jdx/mise-action`, actions pinned by SHA). Add `.github/zizmor.yml` if a rule needs an exception.
   - Needs: the sops age key and the Cloudflare token as repository secrets (read only plan scope for Cloudflare), the plan identity client ID and the tenant and subscription IDs as repository variables (outputs of the `azure` stack), `concurrency` per directory, no `continue-on-error`.
 - [ ] Decide what to do with the apply identity (`homelab Terraform apply`) and the `production` environment, unused while CI never applies. Remove them from the `azure` and `github` stacks, or keep them for a future apply job. The `production` environment has no required reviewer
-- [ ] Pull request flow: confirm the first own PR merged with `gh pr merge --auto --squash`, and that a direct push to main is rejected. Consider a `task pr` helper that creates the PR and enables auto-merge
 - [ ] Signed commits: SSH or GPG signing, then the built-in `check-signed-commit` pre-push hook and a `required_signatures` rule in the `github` stack
 - [ ] Optional: make `cedsbe/home-infra` private (the git-crypt blobs and history stay readable by anyone holding the old key)
 - [ ] Keep `~/tf-state-snapshots/` (age-encrypted state snapshots, the permanent record of the old stacks) backed up outside the laptop, with the age key stored separately
