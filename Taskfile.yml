@@ -128,6 +128,14 @@ tasks:
     cmds:
       - kubeseal --format yaml < {{.CLI_ARGS}}
 
+  seal:value:
+    desc: "Seal one secret value typed (hidden) in the terminal. Usage: task seal:value NAME=cloudflare-api-token NAMESPACE=cert-manager KEY=api-token OUT=path/to/sealed.yaml"
+    requires:
+      vars: [NAME, NAMESPACE, KEY, OUT]
+    interactive: true
+    cmds:
+      - scripts/seal-secret.sh '{{.NAME}}' '{{.NAMESPACE}}' '{{.KEY}}' '{{.OUT}}'
+
   tf:init:
     desc: "Terraform init. Usage: task tf:init DIR=cloudflare"
     requires:

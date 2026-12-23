@@ -68,3 +68,4 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 
 - Wrapper chart `kubernetes/infra/system/argocd` (argo-cd 10.20.13, manual sync, same rule as Cilium), adopted with a server-side sync (PR #25): the render matched the live release, the diff was only the tracking annotation, all 18 apps stayed Synced and Healthy. The Helm release records were deleted afterwards. `bootstrap/helmfile.yaml` uses the same chart
 - UI at `argocd.k8s.ghiot.ca` through the `internal` Gateway (chart `server.httproute`, `server.insecure` behind the Gateway TLS)
+- `task seal:value` (`scripts/seal-secret.sh`): seal one secret typed with hidden input, nothing in history, arguments or files (2026-12-23)
