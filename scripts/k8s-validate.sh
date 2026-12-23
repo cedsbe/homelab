@@ -42,6 +42,12 @@ for dir in kubernetes/infra/*/* kubernetes/apps/*/*; do
 
   if [[ -f "${dir}/Chart.yaml" ]]; then
     if [[ ! -d "${dir}/charts" ]]; then
+      # A fresh machine (CI) has no chart repositories: register the ones the chart depends on
+      repo_urls=$(sed -n 's/^ *repository: *\(https[^ ]*\).*/\1/p' "${dir}/Chart.yaml")
+      while read -r url; do
+        [[ -n "${url}" ]] || continue
+        helm repo add --force-update "${url//[^a-zA-Z0-9]/-}" "${url}" >/dev/null
+      done <<<"${repo_urls}"
       helm dependency build "${dir}" >/dev/null
     fi
     check "${dir} (helm)" helm template "${dir##*/}" "${dir}" \
