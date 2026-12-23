@@ -125,3 +125,32 @@ resource "github_repository_environment_deployment_policy" "production_main" {
   environment    = github_repository_environment.production.environment
   branch_pattern = "main"
 }
+
+# Identifiers for the Claude review workflow (Workload Identity Federation, no stored key).
+# They are not secrets: the IDs only work with a GitHub OIDC token of a pull_request run of this
+# repository (federation rule homelab-claude-review in the Claude Console).
+locals {
+  # cspell:disable
+  anthropic_variables = {
+    ANTHROPIC_ORGANIZATION_ID    = "b260eea7-1d55-42cd-a8e7-29c93314662b"
+    ANTHROPIC_FEDERATION_RULE_ID = "fdrl_0137V6QA4mkHxYFbH83WynUk"
+    ANTHROPIC_WORKSPACE_ID       = "wrkspc_018v78FjCXMN4GeSbgSbZ9Rw" # workspace homelab-ci
+  }
+  # cspell:enable
+}
+
+resource "github_actions_variable" "anthropic" {
+  for_each = local.anthropic_variables
+
+  repository    = github_repository.homelab.name
+  variable_name = each.key
+  value         = each.value
+}
+
+# One-time import of the variables first created with gh variable set. Remove after the apply.
+import {
+  for_each = local.anthropic_variables
+
+  to = github_actions_variable.anthropic[each.key]
+  id = "homelab:${each.key}"
+}
