@@ -46,7 +46,6 @@ jobs:
           anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           github_token: ${{ github.token }}
           allowed_bots: renovate
-          show_full_output: true # TEMPORARY, to see the permission denials, remove after the diagnosis
           prompt: |
             You review one Renovate dependency update for a single-node Talos Kubernetes homelab
             (GitOps with Argo CD, Terraform, mise tools, GitHub Actions). The repository is checked
@@ -92,5 +91,5 @@ jobs:
             --max-turns 15
             --allowedTools "Read,Grep,Glob"
             --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
-            --allowedTools "Bash(gh release view:*),Bash(gh api repos/:*)"
+            --allowedTools "Bash(gh release view:*),Bash(gh api repos/*)"
             --allowedTools "WebFetch(domain:github.com),WebFetch(domain:raw.githubusercontent.com)"
