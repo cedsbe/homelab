@@ -195,6 +195,17 @@ tasks:
     cmds:
       - gitleaks git --no-banner --redact --verbose
 
+  pr:
+    desc: Push the current branch, open a pull request (if none) and enable squash auto-merge once the check is green
+    preconditions:
+      - sh: test "$(git branch --show-current)" != "main"
+        msg: "On main. Create a branch first: git switch -c <topic>"
+    cmds:
+      - git push --set-upstream origin HEAD
+      - gh pr view >/dev/null 2>&1 || gh pr create --fill
+      - gh pr merge --auto --squash
+      - gh pr view --json url,autoMergeRequest --jq '[.url, (.autoMergeRequest.mergeMethod // "auto-merge off")] | @tsv'
+
   hooks:install:
     desc: Install the prek git hooks (pre-commit, commit-msg, pre-push) and their environments
     cmds:

@@ -49,5 +49,5 @@ Single-node Talos Linux Kubernetes cluster on a Lenovo ThinkCentre M70q Gen 1 (i
 - He often asks "what is X?". Explain briefly, then continue.
 - Do not claim something works unless it was run. Say what was not validated.
 - Do not commit, push, or apply to the cluster unless asked.
-- `main` is protected: change it only through a pull request (`git switch -c <topic>`, `gh pr create --fill`, `gh pr merge --auto --squash`). The required check is `task lint:all`. The admin bypass (PR merge with a red check) is for emergencies only.
+- `main` is protected: change it only through a pull request (`git switch -c <topic>`, commit, `task pr`: pushes, opens the PR and enables squash auto-merge). The required check is `task lint:all`. The admin bypass (PR merge with a red check) is for emergencies only.
 - Network: the Rogers gateway is in bridge mode and a UniFi Dream Router 7 routes `10.0.0.0/24` (DHCP `.64` to `.127`). Fixed addresses: node `.128`, Gateway `.200`, qBittorrent peer Service `.205`, NAS `.250`. Check before using example IPs.
