@@ -62,3 +62,4 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Ruleset `protect-main` (`terraform/github`): changes only through a pull request, required check `task lint:all` (job of the Lint workflow), 0 approvals, no force push, no deletion, linear history, branch not required to be up to date
 - `allow_auto_merge = true`, squash only, branch deleted after merge
 - Bypass: the repository admin role, in `pull_request` mode only (merge a PR whose check is red or missing, for example when Lint itself is broken). A direct push is never possible. Use it only when really required
+- `task pr` (push, open the PR, enable squash auto-merge). Tested on PR #23: merged by itself once `task lint:all` passed (58s), and a direct push to main was rejected (GH013). The bypass path itself was not tested
