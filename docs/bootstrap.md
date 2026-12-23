@@ -35,3 +35,7 @@ Argo CD manages itself: `kubernetes/infra/system/argocd` is a wrapper chart (man
   `argocd app sync argocd --core --server-side` (run with the `argocd` namespace as the kubectl context namespace).
 - Rollback: `git revert` the merge, then the same manual sync. If Argo CD itself is broken, apply the chart directly:
   `helmfile -f bootstrap/helmfile.yaml -l name=argocd sync --skip-needs=true`, then adopt it again with a sync.
+- Notifications: Slack channel `#homelab-alerts`, bot `Argo CD` with the `chat:write` scope, invited to the channel.
+  Triggers: `on-health-degraded` and `on-sync-failed`, for every app. The bot token (`xoxb-`) is the SealedSecret
+  `kubernetes/infra/system/argocd/templates/notifications-secret.yaml`. To rotate it:
+  `task seal:value NAME=argocd-notifications-secret NAMESPACE=argocd KEY=slack-token OUT=kubernetes/infra/system/argocd/templates/notifications-secret.yaml`
