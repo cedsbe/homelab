@@ -45,6 +45,31 @@
   ],
   "packageRules": [
     {
+      "description": "Auto-merge phase 1 (no cluster impact): GitHub Actions, digests included. A merge only needs a green Lint check.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest", "patch", "minor"],
+      "automerge": true
+    },
+    {
+      "description": "Auto-merge phase 1: pre-commit hook tags, patch and minor. A new rule that fails the Lint check keeps the PR open.",
+      "matchManagers": ["pre-commit"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
+      "description": "Auto-merge phase 1: tflint rulesets, patch and minor.",
+      "matchManagers": ["tflint-plugin"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
+      "description": "Auto-merge phase 1: local and CI dev tools, patch and minor, listed one by one (an allowlist). Not talosctl, kubectl, argocd, helm, helmfile, kubeseal, terraform, sops, age or topf: they must match the cluster, the state or the secrets.",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["cspell", "jq", "uv", "azure-cli", "cloudflare-cf", "gitleaks", "kubeconform", "trivy", "prek", "task", "tflint"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
       "description": "Talos and its client: one PR, never auto-merged. Upgrade with task talos:upgrade.",
       "matchPackageNames": ["siderolabs/talos", "talosctl", "ghcr.io/siderolabs/installer"],
       "groupName": "talos",
@@ -61,5 +86,11 @@
       "allowedVersions": "<1.7.0",
       "automerge": false
     }
-  ]
+  ],
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "platformAutomerge": false,
+  "automergeType": "pr"
 }

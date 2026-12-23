@@ -52,7 +52,7 @@ Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 Renovate opens the PRs. Today nothing auto-merges.
 
 - [ ] Talos and Kubernetes: PR #20 (Talos 1.15.0, touches `topf.yaml`, `Taskfile.yml`, `.mise.toml` and `mise.lock`) and PR #19 (Kubernetes 1.38.0, `topf.yaml`). Both are minor jumps from 1.14.8 and 1.37.1. Check which Kubernetes versions Talos 1.15 supports, read the release notes, then upgrade by hand with `task talos:upgrade` (it takes an etcd snapshot first). Merge the PRs only when the node runs the new version, `talosctl` stays in step with the node
-- [ ] Renovate: add a `minimumReleaseAge` of about 3 days, and consider `config:best-practices` (pins Docker digests and GitHub Actions digests)
+- [ ] Renovate: consider `config:best-practices` (pins Docker digests and GitHub Actions digests)
 
 ### Renovate auto-merge, from low risk to high risk
 
@@ -66,10 +66,9 @@ Facts that shape the order:
 Tasks, in order. Do not start a phase before the previous one ran cleanly for a few weeks.
 
 - [ ] Phase 0, groundwork:
-  - [ ] `minimumReleaseAge` (above), `automerge: false` as the global default, and automerge enabled only by explicit `packageRules` below (an allowlist, never a denylist)
   - [ ] Notification when an automatic merge breaks something: GitHub Actions failure mail is enough for CI, add an Argo CD notification for `Degraded` apps (the notifications controller already runs)
   - [ ] Write the rollback routine in `docs/bootstrap.md` or a short runbook (revert, sync, restore a Sonarr or Radarr backup)
-- [ ] Phase 1, no cluster impact: GitHub Actions (digest, patch, minor), pre-commit hook tags (patch, minor), mise dev tools (patch, minor, **not** `talosctl` and `kubectl`), tflint rulesets. Needs only a green `Lint`
+- [ ] Phase 1 is live (rules in `renovate.json`, see DONE). Confirm the first automatic merge of each kind: GitHub Actions, hook tag, mise tool (first candidate: `cf` 1.4.0), tflint ruleset. Check that a PR with a red `Lint` is not merged. Then wait a few weeks before phase 2
 - [ ] Phase 2, deploys, small and stateless: `metrics-server`, `kubelet-serving-cert-approver`, the Intel GPU plugin (patch and minor), and Docker digest-only refreshes of an already pinned tag. Green `Lint` plus a 7 day release age. After each merge check that the app is Synced and Healthy
 - [ ] Phase 3, Claude review for the riskier updates (details below). Build it first in comment-only mode on every Renovate PR, read a few weeks of verdicts, and compare them with what you would have decided
 - [ ] Phase 4, deploys with state or secrets, patch only, after Claude returns high confidence: Sonarr, Radarr, Prowlarr, qBittorrent, Jellyfin, Configarr (stable lines only, never a pre-release such as Sonarr v5 or Radarr 7.1.1), `cert-manager`, `sealed-secrets`, `openebs`. Minor versions stay manual until the patch flow has been quiet for a few months

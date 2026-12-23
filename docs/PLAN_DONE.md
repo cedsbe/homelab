@@ -50,3 +50,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - [x] Renovate custom managers for Talos (`topf.yaml` and `Taskfile.yml`, grouped with `talosctl`), Kubernetes and the Gateway API CRD URL (capped below 1.7.0, the version range Cilium 1.20 supports), and the pre-commit manager for the hook tags
 - [x] Every mise tool pinned to an exact version (`talosctl` matches the node), Jellyfin image pinned by digest, `required_version = "~> 1.15"` in every Terraform stack
 - [x] The first Renovate batch, merged after testing each update on the cluster or with a plan: Cilium 1.20.6, cert-manager 1.22.0, Argo CD chart 10.20.13 (app v3.6.7), Prowlarr 3.2.1, Sonarr 5.0.0.3190 (v5 pre-release, owner's choice), Configarr 1.43.1, provider bumps for cloudflare 5.30.0, azuread 3.10.0, azurecaf 2.0.0 and azurerm 5.16.0 (the v5 migration was tracked in PR #18), and the mise tools (azure-cli, uv, cloudflare-cf, kubectl, helmfile, argocd, talosctl lockfile)
+
+## Renovate auto-merge groundwork (2026-12-23)
+
+- `minimumReleaseAge` of 3 days (`timestamp-optional`, so Docker images without a release timestamp are not held forever), `internalChecksFilter: strict`, `automerge: false` as the global default, merge through a pull request (`platformAutomerge: false`)
+- Phase 1 rules, an allowlist with `automerge: true`: GitHub Actions (digest, pin, patch, minor), pre-commit hook tags (patch, minor), tflint rulesets (patch, minor), and these mise tools (patch, minor): cspell, jq, uv, azure-cli, cf, gitleaks, kubeconform, trivy, prek, task, tflint. Not included: talosctl, kubectl, argocd, helm, helmfile, kubeseal, terraform, sops, age, topf
+- Checked with a local Renovate dry run: the allowlist matches the real dependency names, majors (actions/cache v6, ubuntu-26.04) and topf 0.7.0 stay manual
