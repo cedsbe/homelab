@@ -104,3 +104,4 @@ rumdl
 schemafile
 tskey
 zizmor
+anthropics

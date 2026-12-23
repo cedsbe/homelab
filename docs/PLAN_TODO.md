@@ -49,10 +49,50 @@ Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 
 ## 4. Updates
 
-Renovate opens the PRs, nothing here auto-merges.
+Renovate opens the PRs. Today nothing auto-merges.
 
 - [ ] Talos and Kubernetes: PR #20 (Talos 1.15.0, touches `topf.yaml`, `Taskfile.yml`, `.mise.toml` and `mise.lock`) and PR #19 (Kubernetes 1.38.0, `topf.yaml`). Both are minor jumps from 1.14.8 and 1.37.1. Check which Kubernetes versions Talos 1.15 supports, read the release notes, then upgrade by hand with `task talos:upgrade` (it takes an etcd snapshot first). Merge the PRs only when the node runs the new version, `talosctl` stays in step with the node
 - [ ] Renovate: add a `minimumReleaseAge` of about 3 days, and consider `config:best-practices` (pins Docker digests and GitHub Actions digests)
+
+### Renovate auto-merge, from low risk to high risk
+
+Facts that shape the order:
+
+- **A merge is not always a deploy.** Argo CD auto-syncs everything under `kubernetes/` except Cilium. A merge deploys app images and the Helm charts of `cert-manager`, `openebs`, `metrics-server`, `sealed-secrets`, the Intel GPU plugin and the cert approver. Nothing deploys on merge for: Cilium (manual sync), the Argo CD chart (applied by hand with helmfile), Talos and Kubernetes (manual upgrade), Terraform (manual `task tf:apply`), mise tools, hooks and GitHub Actions.
+- **The gate today is the `Lint` check** (render and schema check of every app with kubeconform, trivy, tflint, secrets, formatting). There is no staging cluster and no Terraform plan in CI yet, so the gate cannot see runtime or state changes.
+- **How the merge happens.** Renovate waits for the checks of its PR and merges it through the API, a pull request merge, not a direct push. No ruleset change is needed. `allow_auto_merge` is `false` in `terraform/github` and only matters if GitHub's native auto-merge is preferred.
+- **Rollback is a `git revert`** of the merge commit, then Argo CD syncs the previous state. Stateful apps keep their data in their config PVCs, which are not backed up yet (see VolSync), so take a manual backup in the app first until that exists.
+
+Tasks, in order. Do not start a phase before the previous one ran cleanly for a few weeks.
+
+- [ ] Phase 0, groundwork:
+  - [ ] `minimumReleaseAge` (above), `automerge: false` as the global default, and automerge enabled only by explicit `packageRules` below (an allowlist, never a denylist)
+  - [ ] Notification when an automatic merge breaks something: GitHub Actions failure mail is enough for CI, add an Argo CD notification for `Degraded` apps (the notifications controller already runs)
+  - [ ] Write the rollback routine in `docs/bootstrap.md` or a short runbook (revert, sync, restore a Sonarr or Radarr backup)
+- [ ] Phase 1, no cluster impact: GitHub Actions (digest, patch, minor), pre-commit hook tags (patch, minor), mise dev tools (patch, minor, **not** `talosctl` and `kubectl`), tflint rulesets. Needs only a green `Lint`
+- [ ] Phase 2, deploys, small and stateless: `metrics-server`, `kubelet-serving-cert-approver`, the Intel GPU plugin (patch and minor), and Docker digest-only refreshes of an already pinned tag. Green `Lint` plus a 7 day release age. After each merge check that the app is Synced and Healthy
+- [ ] Phase 3, Claude review for the riskier updates (details below). Build it first in comment-only mode on every Renovate PR, read a few weeks of verdicts, and compare them with what you would have decided
+- [ ] Phase 4, deploys with state or secrets, patch only, after Claude returns high confidence: Sonarr, Radarr, Prowlarr, qBittorrent, Jellyfin, Configarr (stable lines only, never a pre-release such as Sonarr v5 or Radarr 7.1.1), `cert-manager`, `sealed-secrets`, `openebs`. Minor versions stay manual until the patch flow has been quiet for a few months
+- [ ] Phase 5, Terraform providers (patch, then minor): only after the Terraform CI posts a plan and the plan is empty. Merging changes no infrastructure, but a provider bump can change what the next apply does, so the empty plan is the gate. Major versions stay manual (azurerm v5 needed a code change)
+- [ ] Never automatic: Cilium, the Argo CD chart, Talos, Kubernetes, anything with a major version, pre-release lines, and the `terraform/github` and `terraform/azure` stacks when a plan shows a change
+
+#### Claude review of a Renovate PR (summary and confidence level)
+
+Goal: a PR comment that summarizes what changed (release notes, breaking changes, migrations, what is relevant to our config) and gives a confidence level (high, medium, low) with its reasons. Automatic merge needs high. The review can only add a requirement, it never replaces `Lint`.
+
+- [ ] Workflow `.github/workflows/claude-review.yml` with `anthropics/claude-code-action` (pinned by SHA), triggered on `pull_request` from `renovate[bot]` only, `allowed_bots: renovate` (the action rejects bot actors otherwise), `--model claude-sonnet-5-5`, `--max-turns` capped, a workflow timeout and `concurrency`. The action does not run on fork PRs because secrets are withheld, which fits since Renovate works from branches in this repo
+- [ ] Least privilege, because PR bodies and release notes are untrusted text (prompt injection): job permissions `contents: read` and `pull-requests: write` only, `persist-credentials: false`, a `github_token` input set to the job token instead of the broad Claude GitHub App, read-only tools (`Read`, `Grep`, `WebFetch` for release notes), no `Bash` that can write, and no other secret in the job
+- [ ] Verdict as a check: the job parses the confidence from Claude's reply and fails unless it is `high`, so a red check stops Renovate from merging. Validate the parsing on a few real PRs, including a hostile release note, before trusting it
+- [ ] Authentication, pick one: a Console API key in its own workspace with a monthly spend limit (simple, billed per token), or workload identity federation with a Console service account (no stored secret, same idea as the Azure OIDC identities, needs `id-token: write`). Not the subscription OAuth token: it is tied to one person and draws on the same usage as interactive sessions
+- [ ] Cost check, before enabling it for every PR (details below): run it on 3 to 5 real PRs, read the real cost of each run in the action's run summary and the Console usage page, write the measured figure here, then set the spend limit to about 3 times the monthly estimate
+- [ ] Decide the model on measured results: Sonnet 5.5 first, try Haiku 5.5 (about 20 times cheaper per token) and keep it if the verdicts match
+
+**Cost of the Claude review (estimates, not measured yet).**
+
+- **GitHub Actions minutes:** the action runs on a GitHub-hosted runner. Standard runners are free for public repositories, check GitHub's billing page to confirm for this account. The lint workflow already runs for about 1 minute.
+- **API tokens, paid per token** (prices of 2026-11-03 per million tokens, input and output: Sonnet 5.5 $2 and $10, cached input $0.10, Haiku 5.5 $0.10 and $0.50, Opus 5.5 $4 and $20). A review of one Renovate PR is a small diff plus release notes. Assumption: 5 to 15 turns, 100K to 300K input tokens in total (mostly cache reads after the first turn), 5K to 10K output tokens. That gives roughly $0.10 to $0.40 per review on Sonnet 5.5 and $0.01 to $0.03 on Haiku 5.5.
+- **Volume:** only phase 3 and later PRs are reviewed, for example 5 to 20 a month. That is about $0.50 to $8 a month on Sonnet 5.5, and under $1 on Haiku 5.5. A bad prompt or a runaway loop is the real risk, hence `--max-turns`, the timeout and the spend limit.
+- **With a Claude subscription token instead:** no per-token bill, but the runs use the plan's usage and can slow interactive sessions. Not recommended for shared automation.
 
 ## 5. Repository, CI and Terraform
 
