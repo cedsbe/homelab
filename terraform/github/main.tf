@@ -14,11 +14,12 @@ resource "github_repository" "homelab" {
   has_projects    = false
   has_discussions = false
 
-  # The owner commits straight to main, so squash is the only merge style kept for PRs
+  # Every change goes through a pull request, squash is the only merge style. Auto-merge lets
+  # GitHub merge a PR as soon as the required check is green.
   allow_squash_merge     = true
   allow_merge_commit     = false
   allow_rebase_merge     = false
-  allow_auto_merge       = false
+  allow_auto_merge       = true
   delete_branch_on_merge = true
 
   squash_merge_commit_title   = "PR_TITLE"
@@ -57,7 +58,13 @@ resource "github_repository" "home_infra" {
   }
 }
 
-# No force push, no deletion, linear history on main. Pull requests are not required.
+# main only changes through a pull request whose check "task lint:all" (job of the Lint workflow)
+# is green. No approval is needed (one owner). No force push, no deletion, linear history.
+#
+# Bypass: the repository admin role, and only on a pull request ("pull_request" mode), so a
+# red or broken Lint can still be merged in an emergency. A direct push to main is never
+# possible. Use the bypass only when really required, for example when Lint itself is broken.
+# GitHub records every bypass.
 resource "github_repository_ruleset" "main" {
   repository  = github_repository.homelab.name
   name        = "protect-main"
@@ -75,6 +82,30 @@ resource "github_repository_ruleset" "main" {
     deletion                = true
     non_fast_forward        = true
     required_linear_history = true
+
+    pull_request {
+      required_approving_review_count   = 0
+      dismiss_stale_reviews_on_push     = false
+      require_code_owner_review         = false
+      require_last_push_approval        = false
+      required_review_thread_resolution = false
+    }
+
+    required_status_checks {
+      # Not strict: the branch does not have to be up to date, which avoids rebase churn
+      strict_required_status_checks_policy = false
+
+      required_check {
+        context        = "task lint:all"
+        integration_id = 15368 # GitHub Actions
+      }
+    }
+  }
+
+  bypass_actors {
+    actor_id    = 5 # repository role: Admin
+    actor_type  = "RepositoryRole"
+    bypass_mode = "pull_request"
   }
 }
 

@@ -56,3 +56,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - `minimumReleaseAge` of 3 days (`timestamp-optional`, so Docker images without a release timestamp are not held forever), `internalChecksFilter: strict`, `automerge: false` as the global default, merge through a pull request (`platformAutomerge: false`)
 - Phase 1 rules, an allowlist with `automerge: true`: GitHub Actions (digest, pin, patch, minor), pre-commit hook tags (patch, minor), tflint rulesets (patch, minor), and these mise tools (patch, minor): cspell, jq, uv, azure-cli, cf, gitleaks, kubeconform, trivy, prek, task, tflint. Not included: talosctl, kubectl, argocd, helm, helmfile, kubeseal, terraform, sops, age, topf
 - Checked with a local Renovate dry run: the allowlist matches the real dependency names, majors (actions/cache v6, ubuntu-26.04) and topf 0.7.0 stay manual
+
+## Pull request flow (2026-12-23)
+
+- Ruleset `protect-main` (`terraform/github`): changes only through a pull request, required check `task lint:all` (job of the Lint workflow), 0 approvals, no force push, no deletion, linear history, branch not required to be up to date
+- `allow_auto_merge = true`, squash only, branch deleted after merge
+- Bypass: the repository admin role, in `pull_request` mode only (merge a PR whose check is red or missing, for example when Lint itself is broken). A direct push is never possible. Use it only when really required

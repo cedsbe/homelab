@@ -60,7 +60,7 @@ Facts that shape the order:
 
 - **A merge is not always a deploy.** Argo CD auto-syncs everything under `kubernetes/` except Cilium. A merge deploys app images and the Helm charts of `cert-manager`, `openebs`, `metrics-server`, `sealed-secrets`, the Intel GPU plugin and the cert approver. Nothing deploys on merge for: Cilium (manual sync), the Argo CD chart (applied by hand with helmfile), Talos and Kubernetes (manual upgrade), Terraform (manual `task tf:apply`), mise tools, hooks and GitHub Actions.
 - **The gate today is the `Lint` check** (render and schema check of every app with kubeconform, trivy, tflint, secrets, formatting). There is no staging cluster and no Terraform plan in CI yet, so the gate cannot see runtime or state changes.
-- **How the merge happens.** Renovate waits for the checks of its PR and merges it through the API, a pull request merge, not a direct push. No ruleset change is needed. `allow_auto_merge` is `false` in `terraform/github` and only matters if GitHub's native auto-merge is preferred.
+- **How the merge happens.** Renovate waits for the checks of its PR and merges it through the API, a pull request merge. The ruleset on `main` requires the `task lint:all` check, so a red PR cannot merge. `allow_auto_merge` is `true`, which also allows GitHub's native auto-merge for your own PRs.
 - **Rollback is a `git revert`** of the merge commit, then Argo CD syncs the previous state. Stateful apps keep their data in their config PVCs, which are not backed up yet (see VolSync), so take a manual backup in the app first until that exists.
 
 Tasks, in order. Do not start a phase before the previous one ran cleanly for a few weeks.
@@ -103,7 +103,7 @@ Goal: a PR comment that summarizes what changed (release notes, breaking changes
   - Reuse the steps of `lint.yml` (checkout without credentials, `jdx/mise-action`, actions pinned by SHA). Add `.github/zizmor.yml` if a rule needs an exception.
   - Needs: the sops age key and the Cloudflare token as repository secrets (read only plan scope for Cloudflare), the plan identity client ID and the tenant and subscription IDs as repository variables (outputs of the `azure` stack), `concurrency` per directory, no `continue-on-error`.
 - [ ] Decide what to do with the apply identity (`homelab Terraform apply`) and the `production` environment, unused while CI never applies. Remove them from the `azure` and `github` stacks, or keep them for a future apply job. The `production` environment has no required reviewer
-- [ ] Require the `Lint` check in the `protect-main` ruleset (`terraform/github`). A required status check also rejects direct pushes to main (a pushed commit has no check result yet), so it only works with a pull request flow. Decide first: keep direct pushes and rely on the failure notification, or move to pull requests
+- [ ] Pull request flow: confirm the first own PR merged with `gh pr merge --auto --squash`, and that a direct push to main is rejected. Consider a `task pr` helper that creates the PR and enables auto-merge
 - [ ] Signed commits: SSH or GPG signing, then the built-in `check-signed-commit` pre-push hook and a `required_signatures` rule in the `github` stack
 - [ ] Optional: make `cedsbe/home-infra` private (the git-crypt blobs and history stay readable by anyone holding the old key)
 - [ ] Keep `~/tf-state-snapshots/` (age-encrypted state snapshots, the permanent record of the old stacks) backed up outside the laptop, with the age key stored separately
