@@ -3,5 +3,5 @@ name: cilium
 version: 0.0.0 # wrapper chart, not published
 dependencies:
   - name: cilium
-    version: 1.20.5 # after a change run: task helm:deps (commit Chart.lock)
+    version: 1.20.6 # after a change run: task helm:deps (commit Chart.lock)
     repository: https://helm.cilium.io
