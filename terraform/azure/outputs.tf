@@ -13,3 +13,13 @@ output "resource_group_name" {
   description = "Name of the resource group created for the infrastructure"
   value       = azurerm_resource_group.main.name
 }
+
+output "github_oidc_tf_plan_client_id" {
+  description = "Client ID of the plan identity (not a secret), for the GitHub workflow"
+  value       = azuread_application.tf_plan.client_id
+}
+
+output "github_oidc_tf_apply_client_id" {
+  description = "Client ID of the apply identity (not a secret), for the GitHub workflow"
+  value       = azuread_application.tf_apply.client_id
+}

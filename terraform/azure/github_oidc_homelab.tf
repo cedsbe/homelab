@@ -99,13 +99,3 @@ resource "azurerm_role_assignment" "tf_apply_state" {
   principal_id         = azuread_service_principal.tf_apply.object_id
 }
 #endregion tf-apply
-
-output "github_oidc_tf_plan_client_id" {
-  description = "Client ID of the plan identity (not a secret), for the GitHub workflow"
-  value       = azuread_application.tf_plan.client_id
-}
-
-output "github_oidc_tf_apply_client_id" {
-  description = "Client ID of the apply identity (not a secret), for the GitHub workflow"
-  value       = azuread_application.tf_apply.client_id
-}

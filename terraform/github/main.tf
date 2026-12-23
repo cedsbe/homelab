@@ -24,8 +24,6 @@ resource "github_repository" "homelab" {
   squash_merge_commit_title   = "PR_TITLE"
   squash_merge_commit_message = "PR_BODY"
 
-  vulnerability_alerts = true
-
   security_and_analysis {
     secret_scanning {
       status = "enabled"
@@ -34,6 +32,12 @@ resource "github_repository" "homelab" {
       status = "enabled"
     }
   }
+}
+
+# Dependabot alerts. The vulnerability_alerts argument of github_repository is deprecated.
+resource "github_repository_vulnerability_alerts" "homelab" {
+  repository = github_repository.homelab.name
+  enabled    = true
 }
 
 # Frozen repository. Only the archived flag is managed: an archived repository is read only.
@@ -46,7 +50,7 @@ resource "github_repository" "home_infra" {
     ignore_changes = [
       description, has_issues, has_projects, has_wiki, has_discussions, topics,
       allow_merge_commit, allow_rebase_merge, allow_squash_merge, allow_auto_merge,
-      delete_branch_on_merge, vulnerability_alerts, security_and_analysis,
+      delete_branch_on_merge, security_and_analysis,
       squash_merge_commit_title, squash_merge_commit_message,
       merge_commit_title, merge_commit_message, ignore_vulnerability_alerts_during_read,
     ]

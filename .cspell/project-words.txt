@@ -89,3 +89,5 @@ DNSSEC
 aztfmod
 azurecaf
 msgraph
+chdir
+tflint

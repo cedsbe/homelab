@@ -152,3 +152,15 @@ tasks:
     interactive: true
     cmds:
       - sops exec-env secrets.sops.env 'terraform apply'
+
+  tf:lint:
+    desc: "TFLint, strictest rules. Usage: task tf:lint (all stacks) or task tf:lint DIR=azure"
+    cmds:
+      - tflint --init --config "{{.ROOT_DIR}}/.tflint.hcl"
+      - |
+        rc=0
+        for d in {{if .DIR}}{{.DIR}}{{else}}$(ls terraform){{end}}; do
+          echo "== terraform/$d"
+          tflint --config "{{.ROOT_DIR}}/.tflint.hcl" --chdir "terraform/$d" --format compact || rc=1
+        done
+        exit $rc
