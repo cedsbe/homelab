@@ -46,7 +46,7 @@ jobs:
           anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           github_token: ${{ github.token }}
           allowed_bots: renovate
-          use_sticky_comment: true
+          show_full_output: true # TEMPORARY, to see the permission denials, remove after the diagnosis
           prompt: |
             You review one Renovate dependency update for a single-node Talos Kubernetes homelab
             (GitOps with Argo CD, Terraform, mise tools, GitHub Actions). The repository is checked
@@ -70,6 +70,8 @@ jobs:
                schema changes, new required settings, security fixes, a pre-release or an
                unusual version jump.
 
+            Post the comment with `gh pr comment <number> --edit-last --create-if-none --body-file -`
+            (body on stdin), so a re-run updates the existing comment instead of adding a second one.
             Post one comment with exactly these sections:
             ## Summary
             One or two sentences: what is updated, from which version to which.
