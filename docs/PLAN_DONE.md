@@ -75,3 +75,4 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 
 - `docs/runbook-rollback.md`: notice, pin to the last good commit, revert in git, restore the data
 - `task backup:config APP=<app>` (tar of the `/config` volume to `~/homelab-backups`, 0600) and `task restore:config APP=<app> FILE=<tar>` (confirms, takes a safety backup, scales to 0, extracts from a helper pod, scales to 1). The backup and the `--dry-run` restore were run on Sonarr, Radarr and Prowlarr. The real restore was not run
+- Phase 2 Renovate rule prepared, not active (`automerge: false`): `metrics-server`, `kubelet-serving-cert-approver`, `intel-device-plugins-for-kubernetes`, patch and minor, 7 day release age. Package names confirmed by a local dry run (2026-12-23)

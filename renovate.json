@@ -70,6 +70,13 @@
       "automerge": true
     },
     {
+      "description": "Auto-merge phase 2 (NOT ACTIVE, automerge is false): small stateless cluster add-ons, patch and minor, with a 7 day release age. Set automerge to true when phase 2 starts, see docs/PLAN_TODO.md. Digest-only refreshes of the media images are left out on purpose: they are stateful apps (phase 4).",
+      "matchPackageNames": ["metrics-server", "alex1989hu/kubelet-serving-cert-approver", "intel/intel-device-plugins-for-kubernetes"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "minimumReleaseAge": "7 days",
+      "automerge": false
+    },
+    {
       "description": "Talos and its client: one PR, never auto-merged. Upgrade with task talos:upgrade.",
       "matchPackageNames": ["siderolabs/talos", "talosctl", "ghcr.io/siderolabs/installer"],
       "groupName": "talos",
