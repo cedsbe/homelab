@@ -1,0 +1,60 @@
+# The same checks as the local git hooks (.pre-commit-config.yaml), on every pull request and every push
+# to main. Local hooks can be skipped, this cannot. Tool versions come from .mise.toml and mise.lock.
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: task lint:all
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the secret scan reads the whole history
+          persist-credentials: false
+
+      - name: Install the pinned tools
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: terraform tflint gitleaks cspell kubeconform trivy helm kubectl task prek
+          cache: true
+
+      - name: Cache hook environments and scanner databases
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.cache/prek
+            ~/.cache/kubeconform
+            ~/.cache/trivy
+          key: lint-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: lint-${{ runner.os }}-
+
+      - name: Secrets in the whole git history
+        run: task secrets:history
+
+      - name: Hooks, fast and slow stages
+        run: task lint:all
+        env:
+          # Read only token, avoids the GitHub rate limit when tflint downloads its rulesets
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Workflow security audit with online checks
+        run: mise exec -- prek run zizmor --all-files
+        env:
+          # Online audits (vulnerable actions, impostor commits) need a token
+          ZIZMOR_GITHUB_TOKEN: ${{ github.token }}

@@ -63,6 +63,15 @@ Order matters: each item depends on the ones before it.
   - [ ] Test one movie end to end in Radarr (search, download, import, Jellyfin refresh)
 - [ ] Tailscale subnet router advertising only the Gateway /32
 - [ ] Later: VolSync backups (NAS and R2, test a restore), VictoriaMetrics, tuppr, external-dns
+- [x] Git hooks with prek (`.pre-commit-config.yaml`, 2026-12-23): hygiene, gitleaks, plaintext secret guards, yamllint, prettier, rumdl, shellcheck, shfmt, terraform fmt and validate, tflint, cspell, schemas, kubeconform, trivy, actionlint, zizmor. Accepted trivy findings are in `.trivyignore.yaml` with reasons
+- [ ] Follow-ups to the hooks (suggested 2026-12-23):
+  - [x] CI as the real enforcement: `.github/workflows/lint.yml` runs the secret scan on the whole history and `task lint:all` on every pull request and push to main, with the tools pinned by mise (actions pinned by SHA, read only token, zizmor online audit as a separate step). Not yet seen running on GitHub, check the first run
+  - [ ] Require the `Lint` check in the `protect-main` ruleset (`terraform/github`). A required status check also rejects direct pushes to main (a pushed commit has no check result yet), so it only works with a pull request flow. Decide first: keep direct pushes and rely on the failure notification, or move to pull requests
+  - [ ] Signed commits: SSH or GPG signing, then the built-in `check-signed-commit` pre-push hook and a `required_signatures` rule in the `github` stack
+  - [ ] Renovate supply chain: `minimumReleaseAge` of about 3 days, and `helpers:pinGitHubActionDigests` for the future workflows (zizmor requires pinned actions)
+  - [ ] Jellyfin hardening, the one HIGH trivy finding: non-root with the render group for QSV, `readOnlyRootFilesystem` with writable `/config`, `/cache` and `/tmp`. Test a QSV transcode afterwards. Remove the two Jellyfin entries from `.trivyignore.yaml` when done (see [policies.md](policies.md) item 8)
+  - [ ] Stricter Kubernetes policy checks: kube-linter or Kyverno rules for the repo conventions (drop ALL, memory limits, `runAsNonRoot`). Trivy skips LOW findings (CPU limits, uid below 10000) on purpose
+  - [ ] Dependency vulnerability scanning: trivy filesystem scan or OSV-Scanner (the hooks only check misconfigurations and secrets)
 
 ## 5. Archiving `cedsbe/home-infra` (done 2026-12-20)
 
@@ -76,7 +85,7 @@ Order matters: each item depends on the ones before it.
 - [ ] CI for Terraform here, plan only (workflow `.github/workflows/terraform.yml`, uses the plan OIDC identity):
   - Pull requests: `fmt -check`, `validate` and `tflint` for every directory, and `plan` with the plan identity for `cloudflare`, `landing` and `azure`, one comment per directory. `github` is not planned in CI (it needs a GitHub token with admin rights).
   - No apply in GitHub CI, for any directory. Every apply is run locally with `task tf:apply`, after reading the plan in the pull request. The reasons: `azure` holds the identities, the role assignments and the state account, so an identity able to apply it could grant itself more rights, and `github` holds the ruleset and the environment that guard CI.
-  - Linting is ready: `.pre-commit-config.yaml` (prek) already holds actionlint, zizmor (auditor persona), the workflow schema and timeout checks. The workflow runs `jdx/mise-action` (pinned by SHA) then `task lint:all`, so CI and the local hooks use the same tool versions. Add `.github/zizmor.yml` if a rule needs an exception.
+  - Linting is done in `.github/workflows/lint.yml` (see section 4), which also covers `terraform fmt`, `validate` and `tflint`. Reuse its steps (checkout without credentials, `jdx/mise-action`, pinned SHAs) for `terraform.yml`, which then only adds the plans. Add `.github/zizmor.yml` if a rule needs an exception.
   - Needs: the sops age key and the Cloudflare token as repository secrets (read only plan scope for Cloudflare), the plan identity client ID and the tenant and subscription IDs as repository variables (outputs of the `azure` stack), `concurrency` per directory, no `continue-on-error`, and pinned action versions (Renovate bumps them).
   - Consequence to decide later: the apply identity (`homelab Terraform apply`) and the `production` environment are then unused. Remove them from the `azure` and `github` stacks, or keep them for a future apply job.
 
