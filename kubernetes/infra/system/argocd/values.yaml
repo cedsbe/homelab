@@ -1,2 +1,14 @@
-# Chart defaults for now. Settings go under the dependency name (argo-cd).
-argo-cd: {}
+# Settings go under the dependency name (argo-cd).
+argo-cd:
+  global:
+    domain: argocd.k8s.ghiot.ca # argocd-cm url, used in links (later in notifications)
+  configs:
+    params:
+      server.insecure: true # the Gateway terminates TLS, the server speaks plain HTTP behind it
+  server:
+    httproute:
+      enabled: true
+      parentRefs:
+        - name: internal
+          namespace: gateway
+      hostnames: [argocd.k8s.ghiot.ca]

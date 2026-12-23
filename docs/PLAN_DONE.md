@@ -63,3 +63,8 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - `allow_auto_merge = true`, squash only, branch deleted after merge
 - Bypass: the repository admin role, in `pull_request` mode only (merge a PR whose check is red or missing, for example when Lint itself is broken). A direct push is never possible. Use it only when really required
 - `task pr` (push, open the PR, enable squash auto-merge). Tested on PR #23: merged by itself once `task lint:all` passed (58s), and a direct push to main was rejected (GH013). The bypass path itself was not tested
+
+## Argo CD manages itself (2026-12-23)
+
+- Wrapper chart `kubernetes/infra/system/argocd` (argo-cd 10.20.13, manual sync, same rule as Cilium), adopted with a server-side sync (PR #25): the render matched the live release, the diff was only the tracking annotation, all 18 apps stayed Synced and Healthy. The Helm release records were deleted afterwards. `bootstrap/helmfile.yaml` uses the same chart
+- UI at `argocd.k8s.ghiot.ca` through the `internal` Gateway (chart `server.httproute`, `server.insecure` behind the Gateway TLS)
