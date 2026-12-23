@@ -78,3 +78,8 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Phase 2 Renovate rule prepared, not active (`automerge: false`): `metrics-server`, `kubelet-serving-cert-approver`, `intel-device-plugins-for-kubernetes`, patch and minor, 7 day release age. Package names confirmed by a local dry run (2026-12-23)
 - Renovate extends `config:best-practices` (2026-12-23). A local dry run showed no new PRs: every image digest and Action SHA was already pinned. It keeps them pinned from now on
 - `.github/actionlint.yaml`: declares the `ubuntu-26.04` runner label, which actionlint 1.7.12 (the latest) does not know. It was the only failure of PR #22. Checked: the hook fails without the file and passes with it
+
+## Claude review: federation groundwork (2026-12-23)
+
+- Claude Console (created by hand): federation rule `homelab-claude-review` on the existing `github-actions` issuer, service account `homelab-claude-review`, workspace `homelab-ci`. The rule matches only `pull_request` runs of `cedsbe/homelab` (subject `repo:cedsbe/homelab:pull_request`, `event_name`, repository and owner ID claims), scope `workspace:developer`, 10 minute tokens. A first token exchange has not happened yet
+- Repository variables `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_WORKSPACE_ID` managed in `terraform/github` (`github_actions_variable`, imported from the ones first set with `gh`, plan clean after the apply)

@@ -146,11 +146,3 @@ resource "github_actions_variable" "anthropic" {
   variable_name = each.key
   value         = each.value
 }
-
-# One-time import of the variables first created with gh variable set. Remove after the apply.
-import {
-  for_each = local.anthropic_variables
-
-  to = github_actions_variable.anthropic[each.key]
-  id = "homelab:${each.key}"
-}
