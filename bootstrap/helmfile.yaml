@@ -21,6 +21,6 @@ releases:
   - name: argocd
     namespace: argocd
     chart: argo/argo-cd
-    version: 10.20.12
+    version: 10.20.13
     needs: [kube-system/cilium]
     createNamespace: true
