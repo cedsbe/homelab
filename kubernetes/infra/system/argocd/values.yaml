@@ -12,3 +12,48 @@ argo-cd:
         - name: internal
           namespace: gateway
       hostnames: [argocd.k8s.ghiot.ca]
+  notifications:
+    secret:
+      create: false # argocd-notifications-secret is a SealedSecret in templates/ (key: slack-token)
+    notifiers:
+      service.slack: |
+        token: $slack-token
+    templates:
+      template.app-health-degraded: |
+        message: ":rotating_light: {{.app.metadata.name}} is {{.app.status.health.status}}"
+        slack:
+          attachments: |
+            [{
+              "title": "{{.app.metadata.name}}",
+              "title_link": "{{.context.argocdUrl}}/applications/{{.app.metadata.name}}",
+              "color": "#E96D76",
+              "fields": [
+                {"title": "Health", "value": "{{.app.status.health.status}}", "short": true},
+                {"title": "Sync", "value": "{{.app.status.sync.status}}", "short": true}
+              ]
+            }]
+      template.app-sync-failed: |
+        message: ":x: Sync of {{.app.metadata.name}} failed"
+        slack:
+          attachments: |
+            [{
+              "title": "{{.app.metadata.name}}",
+              "title_link": "{{.context.argocdUrl}}/applications/{{.app.metadata.name}}",
+              "color": "#E96D76",
+              "fields": [
+                {"title": "Phase", "value": "{{.app.status.operationState.phase}}", "short": true},
+                {"title": "Message", "value": "{{.app.status.operationState.message}}", "short": false}
+              ]
+            }]
+    triggers:
+      trigger.on-health-degraded: |
+        - description: Application health is Degraded
+          send: [app-health-degraded]
+          when: app.status.health.status == 'Degraded'
+      trigger.on-sync-failed: |
+        - description: A sync operation failed or errored
+          send: [app-sync-failed]
+          when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+    subscriptions:
+      - recipients: [slack:homelab-alerts]
+        triggers: [on-health-degraded, on-sync-failed]
