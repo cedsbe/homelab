@@ -73,7 +73,11 @@ Order matters: each item depends on the ones before it.
 - [x] README link added, repository archived
 - [ ] Optional: make `home-infra` private (the git-crypt blobs and history stay readable by anyone holding the old key)
 - [x] GitHub managed with Terraform (`terraform/github`, public repositories only): repo settings, a ruleset on `main` (no force push or deletion, linear history), the `production` environment
-- [ ] CI for Terraform here: the workflow that uses the two OIDC identities and the `production` environment
+- [ ] CI for Terraform here, plan only (workflow `.github/workflows/terraform.yml`, uses the plan OIDC identity):
+  - Pull requests: `fmt -check`, `validate` and `tflint` for every directory, and `plan` with the plan identity for `cloudflare`, `landing` and `azure`, one comment per directory. `github` is not planned in CI (it needs a GitHub token with admin rights).
+  - No apply in GitHub CI, for any directory. Every apply is run locally with `task tf:apply`, after reading the plan in the pull request. The reasons: `azure` holds the identities, the role assignments and the state account, so an identity able to apply it could grant itself more rights, and `github` holds the ruleset and the environment that guard CI.
+  - Needs: the sops age key and the Cloudflare token as repository secrets (read only plan scope for Cloudflare), the plan identity client ID and the tenant and subscription IDs as repository variables (outputs of the `azure` stack), `concurrency` per directory, no `continue-on-error`, and pinned action versions (Renovate bumps them).
+  - Consequence to decide later: the apply identity (`homelab Terraform apply`) and the `production` environment are then unused. Remove them from the `azure` and `github` stacks, or keep them for a future apply job.
 
 ## 6. Open decisions
 
