@@ -66,7 +66,7 @@ Facts that shape the order:
 Tasks, in order. Do not start a phase before the previous one ran cleanly for a few weeks.
 
 - [ ] Phase 0, groundwork:
-  - [ ] Notification when an automatic merge breaks something: Argo CD to Slack is done (see DONE), once it works for real. Still open: confirm the Actions failure mail covers a red `Lint` on `main`
+  - [ ] Notification when an automatic merge breaks something: Argo CD to Slack is done (see DONE). Still open: confirm the Actions failure mail covers a red `Lint` on `main`
   - [ ] Write the rollback routine in `docs/bootstrap.md` or a short runbook (revert, sync, restore a Sonarr or Radarr backup)
 - [ ] Phase 1 is live (rules in `renovate.json`, see DONE). Then wait a few weeks before phase 2:
   - [ ] Confirm the first automatic merge of each kind: GitHub Actions, hook tag, mise tool (first candidate: `cf` 1.4.0), tflint ruleset
