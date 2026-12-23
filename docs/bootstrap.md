@@ -21,3 +21,17 @@
 Create `kubernetes/{infra,apps}/<group>/<app>/` with an `app.yaml` (`namespace`, `autoSync`) and either a
 `kustomization.yaml` (own manifests) or a `Chart.yaml` wrapper chart (third-party Helm chart plus `values.yaml`).
 The ApplicationSet picks it up after merge to main.
+
+## Argo CD
+
+Argo CD manages itself: `kubernetes/infra/system/argocd` is a wrapper chart (manual sync, like Cilium).
+`bootstrap/helmfile.yaml` installs the same chart on a fresh cluster, after that Helm no longer owns anything.
+
+- UI: `https://argocd.k8s.ghiot.ca` (LAN only, HTTPRoute on the `internal` Gateway, TLS ends at the Gateway).
+  Before the route exists: `kubectl -n argocd port-forward svc/argocd-server 8080:80`.
+- Initial admin password: secret `argocd-initial-admin-secret` in the `argocd` namespace.
+- Upgrade: Renovate opens a PR for the chart in `Chart.yaml`. Read the release notes, `task helm:deps` if the lock
+  needs a refresh, merge, then review the diff and sync by hand: `argocd app diff argocd --core`, then
+  `argocd app sync argocd --core --server-side` (run with the `argocd` namespace as the kubectl context namespace).
+- Rollback: `git revert` the merge, then the same manual sync. If Argo CD itself is broken, apply the chart directly:
+  `helmfile -f bootstrap/helmfile.yaml -l name=argocd sync --skip-needs=true`, then adopt it again with a sync.
