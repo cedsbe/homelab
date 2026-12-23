@@ -52,7 +52,7 @@ Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 Renovate opens the PRs. Only the phase 1 allowlist (see below and `renovate.json`) auto-merges, everything else is merged by hand.
 
 - [ ] Talos and Kubernetes: PR #20 (Talos 1.15.0, touches `topf.yaml`, `Taskfile.yml`, `.mise.toml` and `mise.lock`) and PR #19 (Kubernetes 1.38.0, `topf.yaml`). Both are minor jumps from 1.14.8 and 1.37.1. Check which Kubernetes versions Talos 1.15 supports, read the release notes, then upgrade by hand with `task talos:upgrade` (it takes an etcd snapshot first). Merge the PRs only when the node runs the new version, `talosctl` stays in step with the node
-- [ ] Renovate: consider `config:best-practices` (pins Docker digests and GitHub Actions digests)
+- [ ] PR #22 (CI runner `ubuntu-26.04`): after the actionlint label fix is on `main`, rebase the PR (dependency dashboard checkbox), check that `Lint` is green on the new runner, then merge by hand (a major). Remove `.github/actionlint.yaml` when a new actionlint release knows the label
 
 ### Renovate auto-merge, from low risk to high risk
 
