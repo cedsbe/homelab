@@ -76,3 +76,5 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - `docs/runbook-rollback.md`: notice, pin to the last good commit, revert in git, restore the data
 - `task backup:config APP=<app>` (tar of the `/config` volume to `~/homelab-backups`, 0600) and `task restore:config APP=<app> FILE=<tar>` (confirms, takes a safety backup, scales to 0, extracts from a helper pod, scales to 1). The backup and the `--dry-run` restore were run on Sonarr, Radarr and Prowlarr. The real restore was not run
 - Phase 2 Renovate rule prepared, not active (`automerge: false`): `metrics-server`, `kubelet-serving-cert-approver`, `intel-device-plugins-for-kubernetes`, patch and minor, 7 day release age. Package names confirmed by a local dry run (2026-12-23)
+- Renovate extends `config:best-practices` (2026-12-23). A local dry run showed no new PRs: every image digest and Action SHA was already pinned. It keeps them pinned from now on
+- `.github/actionlint.yaml`: declares the `ubuntu-26.04` runner label, which actionlint 1.7.12 (the latest) does not know. It was the only failure of PR #22. Checked: the hook fails without the file and passes with it
