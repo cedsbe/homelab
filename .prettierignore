@@ -1,0 +1,9 @@
+.age/
+.mise/
+.task/
+.terraform/
+**/charts/
+**/templates/
+**/*.sops.*
+**/Chart.lock
+kubernetes/argocd/sets/applications.yaml

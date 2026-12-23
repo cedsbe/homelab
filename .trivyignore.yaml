@@ -1,0 +1,43 @@
+# Accepted Trivy findings (task scan:iac fails on MEDIUM, HIGH and CRITICAL).
+# Every entry needs a reason. Review them when the context changes.
+misconfigurations:
+  # --- Terraform: Azure state storage account and Key Vault ---
+  - id: AZU-0012
+    paths: [terraform/azure/main.tf]
+    statement: >-
+      No IP allow list on the state storage account on purpose. Access is Entra ID only (shared keys off, TLS 1.2),
+      the home IP changes, and the GitHub runners of the planned CI have no fixed address.
+  - id: AZU-0013
+    paths: [terraform/azure/main.tf]
+    statement: >-
+      Key Vault without a network ACL on purpose (owner decision, no IP filtering). Entra ID RBAC only, purge protection on,
+      and no secret is managed by Terraform.
+  - id: AZU-0057
+    paths: [terraform/azure/main.tf]
+    statement: Storage analytics logging is not needed for a single-owner state account. Entra ID sign-in logs cover access.
+  - id: AZU-0060
+    paths: [terraform/azure/main.tf]
+    statement: Microsoft-managed keys are enough here, customer-managed keys would add a Key Vault dependency to the Terraform backend.
+  - id: AZU-0061
+    paths: [terraform/azure/main.tf]
+    statement: Infrastructure encryption can only be set at creation, and the state account must not be recreated.
+
+  # --- Terraform: GitHub ---
+  - id: GIT-0001
+    paths: [terraform/github/main.tf]
+    statement: Both repositories are public on purpose. Only public repositories are managed in this stack.
+
+  # --- Kubernetes ---
+  - id: KSV-0012
+    paths: [kubernetes/apps/media/jellyfin/deployment.yaml]
+    statement: Known gap, tracked in docs/policies.md (item 8). The container needs the render group for QSV before it can run non-root.
+  - id: KSV-0014
+    paths: [kubernetes/apps/media/jellyfin/deployment.yaml]
+    statement: Known gap, tracked in docs/policies.md (item 8).
+  - id: KSV-01010
+    paths: [kubernetes/apps/media/configarr/configmap.yaml]
+    statement: False positive. The ConfigMap only references the API keys (!env), the values are in a SealedSecret.
+  - id: KSV-0125
+    statement: >-
+      Images come from ghcr.io (home-operations, raydak-labs) and Docker Hub (jellyfin), all pinned by tag and sha256 digest.
+      Renovate bumps them.

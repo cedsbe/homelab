@@ -3,6 +3,6 @@ kind: Service
 metadata:
   name: jellyfin
 spec:
-  selector: {app: jellyfin}
+  selector: { app: jellyfin }
   ports:
-    - {name: http, port: 8096, targetPort: http}
+    - { name: http, port: 8096, targetPort: http }

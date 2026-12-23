@@ -164,3 +164,49 @@ tasks:
           tflint --config "{{.ROOT_DIR}}/.tflint.hcl" --chdir "terraform/$d" --format compact || rc=1
         done
         exit $rc
+
+  tf:validate:
+    desc: "Terraform validate. Usage: task tf:validate (all stacks) or task tf:validate DIR=azure"
+    cmds:
+      - |
+        rc=0
+        for d in {{if .DIR}}{{.DIR}}{{else}}$(ls terraform){{end}}; do
+          echo "== terraform/$d"
+          (
+            cd "terraform/$d"
+            [ -d .terraform ] || terraform init -backend=false -input=false >/dev/null
+            terraform validate
+          ) || rc=1
+        done
+        exit $rc
+
+  k8s:validate:
+    desc: Render every Argo CD app (helm or kustomize) and validate it with kubeconform
+    cmds:
+      - scripts/k8s-validate.sh
+
+  scan:iac:
+    desc: Trivy misconfiguration scan of Terraform and Kubernetes manifests (MEDIUM, HIGH and CRITICAL fail)
+    cmds:
+      - trivy config --severity MEDIUM,HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore.yaml --skip-dirs '**/.terraform' --skip-dirs '**/charts' --skip-dirs .age --skip-dirs .mise .
+
+  secrets:history:
+    desc: Scan the whole git history for secrets with gitleaks
+    cmds:
+      - gitleaks git --no-banner --redact --verbose
+
+  hooks:install:
+    desc: Install the prek git hooks (pre-commit, commit-msg, pre-push) and their environments
+    cmds:
+      - prek install --install-hooks
+
+  lint:
+    desc: Run every fast hook on all files (what pre-commit runs on staged files)
+    cmds:
+      - prek run --all-files
+
+  lint:all:
+    desc: Run fast and slow hooks (pre-push stage) on all files. CI runs this.
+    cmds:
+      - prek run --all-files
+      - prek run --all-files --stage pre-push

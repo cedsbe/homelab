@@ -1,0 +1,4 @@
+# Markdown lint and format (rumdl). Docs are written as one line per paragraph, so no line length limit.
+[global]
+disable = ["MD013"]
+exclude = ["CLAUDE.md"] # only contains @AGENTS.md

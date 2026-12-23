@@ -1,0 +1,206 @@
+# Git hooks, run by prek (https://prek.j178.dev). Same file format as pre-commit.
+#
+#   task hooks:install   install the hooks (pre-commit, commit-msg, pre-push) once per clone
+#   task lint            all fast hooks on all files
+#   task lint:all        fast and slow hooks on all files (what CI runs)
+#
+# Tools that are pinned in .mise.toml (terraform, tflint, gitleaks, cspell, kubeconform, trivy) run as
+# local hooks through `mise exec`, so there is one version of each. Everything else comes from a hook
+# repository pinned by tag, and Renovate bumps the tags.
+minimum_prek_version: "0.6.2"
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  # ---------------------------------------------------------------------------
+  # Built in to prek (no network, no environment to build)
+  # ---------------------------------------------------------------------------
+  - repo: builtin
+    hooks:
+      # File hygiene
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-case-conflict
+      - id: check-illegal-windows-names
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      - id: forbid-new-submodules
+      - id: fix-byte-order-marker
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: trailing-whitespace
+        exclude: &generated '(^\.mise/locks/|(^|/)(Chart\.lock|mise\.lock|\.terraform\.lock\.hcl)$|.+\.sops\.[^/]+$)'
+      - id: end-of-file-fixer
+        exclude: *generated
+
+      # Syntax
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+        exclude: '^kubernetes/argocd/sets/applications\.yaml$|/templates/'
+
+      # Secrets: the checks that keep credentials out of a public repository
+      - id: detect-private-key
+        exclude: '.+\.sops\.[^/]+$'
+      - id: deny-filename-pattern
+        name: no plaintext secret or state files
+        # Encrypted files are *.sops.*. Local credentials, keys and Terraform state never get committed.
+        args:
+          - '(^|/)(\.env(\..+)?|.+\.(pem|key|p12|pfx|jks|agekey|tfstate|tfstate\..+)|keys\.txt|kubeconfig|talosconfig|secrets\.(ya?ml|json|env)|.+\.dec\..+)$|^\.(age|kube|talos)/|(^|/)\.terraform/'
+        exclude: '.+\.sops\.[^/]+$'
+        always_run: true
+      - id: deny-pattern
+        name: no plaintext Kubernetes Secret (use a SealedSecret)
+        args: ['(?m)^kind:\s*Secret\s*$', --multiline]
+        files: '^kubernetes/.+\.ya?ml$'
+      - id: require-pattern
+        name: sops files are encrypted (ENC[...] values)
+        args: ['ENC\[AES256_GCM,', --multiline]
+        files: '.+\.sops\.(env|ya?ml|json)$'
+      - id: require-pattern
+        name: sops files carry their MAC
+        args: ['(?m)(^sops_mac=|^\s*mac:\s|"mac":)', --multiline]
+        files: '.+\.sops\.(env|ya?ml|json)$'
+
+      # Writing rule of the owner: no em dashes in docs, comments or commit messages
+      - id: deny-pattern
+        name: no em dash
+        args: ['\x{2014}']
+        files: '\.(md|ya?ml|tf|tfvars|hcl|toml|json|txt)$'
+        exclude: *generated
+      - id: deny-pattern
+        name: no em dash in the commit message
+        args: ['\x{2014}']
+        stages: [commit-msg]
+        always_run: true
+
+  # ---------------------------------------------------------------------------
+  # Local hooks, tools pinned in .mise.toml
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        entry: mise exec -- gitleaks git --pre-commit --staged --redact --verbose --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: cspell
+        name: cspell (add words to .cspell/project-words.txt)
+        entry: mise exec -- cspell --no-progress --config cspell.config.yaml
+        language: system
+        files: '\.(md|ya?ml|toml|json|tf|hcl)$'
+        exclude: *generated
+
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: mise exec -- terraform fmt
+        language: system
+        files: '\.(tf|tfvars)$'
+
+      - id: tflint
+        name: tflint (strictest rules, .tflint.hcl)
+        entry: mise exec -- task tf:lint
+        language: system
+        files: '^terraform/.+\.(tf|tfvars|hcl)$|^\.tflint\.hcl$'
+        pass_filenames: false
+
+      - id: terraform-validate
+        name: terraform validate
+        entry: mise exec -- task tf:validate
+        language: system
+        files: '^terraform/.+\.(tf|tfvars|hcl)$'
+        pass_filenames: false
+        stages: [pre-push, manual]
+
+      - id: kubeconform
+        name: render apps and validate with kubeconform
+        entry: mise exec -- task k8s:validate
+        language: system
+        files: '^(kubernetes|talos/topf\.yaml|scripts/k8s-validate\.sh)'
+        pass_filenames: false
+        stages: [pre-push, manual]
+
+      - id: trivy-config
+        name: trivy misconfiguration scan (MEDIUM and above)
+        entry: mise exec -- task scan:iac
+        language: system
+        files: '^(terraform|kubernetes|bootstrap)/|^\.trivyignore\.yaml$'
+        pass_filenames: false
+        stages: [pre-push, manual]
+
+  # ---------------------------------------------------------------------------
+  # Formatting and linting
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict, --config-file, .yamllint.yaml]
+
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.3
+    hooks:
+      - id: prettier
+        name: prettier (yaml, json)
+        types_or: [yaml, json]
+
+  - repo: https://github.com/rvben/rumdl-pre-commit
+    rev: v0.4.3
+    hooks:
+      - id: rumdl-fmt
+      - id: rumdl-check
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        args: [--enable=all, --severity=style]
+
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.15.0-1
+    hooks:
+      - id: shfmt
+        args: [--indent, "2", --case-indent, --binary-next-line, --write]
+
+  # ---------------------------------------------------------------------------
+  # Schemas for the files that have one
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-renovate
+      - id: check-taskfile
+      - id: check-metaschema
+        files: '^schemas/.+\.json$'
+      - id: check-jsonschema
+        name: app.yaml matches schemas/app.schema.json
+        args: [--schemafile, schemas/app.schema.json]
+        files: '^kubernetes/(infra|apps)/[^/]+/[^/]+/app\.yaml$'
+        types: [yaml]
+      # GitHub Actions: nothing to check until .github/ exists
+      - id: check-github-workflows
+      - id: check-github-actions
+      - id: check-github-workflows-require-timeout
+      - id: check-dependabot
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions, ready for the CI workflows (these hooks skip when .github/ has no workflow)
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        # Strictest persona. It also audits this file (unpinned hook repositories).
+        args: [--no-progress, --persona=auditor]

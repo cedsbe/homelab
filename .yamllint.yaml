@@ -1,0 +1,43 @@
+extends: default
+
+ignore: |
+  .age/
+  .mise/
+  .task/
+  .terraform/
+  **/charts/
+  **/templates/
+  **/*.sops.*
+  kubernetes/argocd/sets/applications.yaml
+
+rules:
+  # The repo writes small maps and lists inline: { name: TZ, value: America/Toronto }
+  braces:
+    min-spaces-inside: 1
+    max-spaces-inside: 1
+    min-spaces-inside-empty: 0
+    max-spaces-inside-empty: 0
+  brackets: # lists are written [a, b], maps { a: b } (prettier style)
+    min-spaces-inside: 0
+    max-spaces-inside: 0
+    min-spaces-inside-empty: 0
+    max-spaces-inside-empty: 0
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: enable
+  document-start: disable # "---" is only needed for multi-document files
+  indentation:
+    spaces: 2
+    indent-sequences: true
+    check-multi-line-strings: false
+  line-length:
+    max: 200
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  truthy:
+    check-keys: false # GitHub Actions uses "on:"
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  key-duplicates:
+    forbid-duplicated-merge-keys: true

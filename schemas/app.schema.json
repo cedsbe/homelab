@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/cedsbe/homelab/schemas/app.schema.json",
+  "title": "app.yaml",
+  "description": "Contract of kubernetes/{infra,apps}/<group>/<app>/app.yaml, read by the ApplicationSet in kubernetes/argocd/sets/applications.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["namespace", "autoSync"],
+  "properties": {
+    "namespace": {
+      "description": "Target namespace of the Argo CD app.",
+      "type": "string",
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+      "maxLength": 63
+    },
+    "autoSync": {
+      "description": "true: automated sync. false: manual sync, for risky apps such as the CNI.",
+      "type": "boolean"
+    }
+  }
+}

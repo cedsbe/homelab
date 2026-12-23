@@ -3,6 +3,6 @@ kind: Service
 metadata:
   name: sonarr
 spec:
-  selector: {app: sonarr}
+  selector: { app: sonarr }
   ports:
-    - {name: http, port: 8989, targetPort: http}
+    - { name: http, port: 8989, targetPort: http }

@@ -91,3 +91,16 @@ azurecaf
 msgraph
 chdir
 tflint
+kubeconform
+prek
+postfinance
+ignorefile
+shellcheck
+shfmt
+jsonschema
+agekey
+metaschema
+rumdl
+schemafile
+tskey
+zizmor

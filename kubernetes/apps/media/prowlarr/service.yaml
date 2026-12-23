@@ -3,6 +3,6 @@ kind: Service
 metadata:
   name: prowlarr
 spec:
-  selector: {app: prowlarr}
+  selector: { app: prowlarr }
   ports:
-    - {name: http, port: 9696, targetPort: http}
+    - { name: http, port: 9696, targetPort: http }

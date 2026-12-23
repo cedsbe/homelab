@@ -36,6 +36,8 @@ Single-node Talos Linux Kubernetes cluster on a Lenovo ThinkCentre M70q Gen 1 (i
 
 - `mise install` (tools), `task --list` (all tasks)
 - `task helm:deps` writes `Chart.lock` for wrapper charts
+- `task hooks:install` installs the prek git hooks (once per clone, again after prek is bumped). `task lint` runs the fast hooks on all files, `task lint:all` adds the slow ones (terraform validate, kubeconform, trivy). Config: `.pre-commit-config.yaml`
+- Never bypass the hooks (`--no-verify`). Fix the finding, or document an accepted one (`.trivyignore.yaml` with a statement, `.gitleaks.toml` allowlist)
 - `task bootstrap:cluster` installs Gateway API CRDs, Cilium, Argo CD, then the root app
 - `task talos:upgrade NODE=<ip> IMAGE=<factory image>` (takes an etcd snapshot first)
 - Test a branch in Argo CD: `argocd app set <app> --revision <branch>`

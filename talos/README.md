@@ -27,6 +27,7 @@ task talos:usb DISK=/dev/diskN
 ## Install
 
 1. Boot the node from the ISO. It starts in maintenance mode and shows its IP address.
+
 2. Find the install disk. It is the internal one, not the USB stick:
 
    ```bash
@@ -34,6 +35,7 @@ task talos:usb DISK=/dev/diskN
    ```
 
 3. In `topf.yaml`, set `installDisk`, the `network*` values and `clusterEndpoint` (the static address). Set `ip` to the DHCP address shown by the node.
+
 4. Unplug the USB stick, then run `task talos:bootstrap`. **Talos takes over the install disk.** The task runs the two commands below and pauses between them. To do it by hand, from this folder:
 
    ```bash

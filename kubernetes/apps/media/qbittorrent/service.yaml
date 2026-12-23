@@ -3,6 +3,6 @@ kind: Service
 metadata:
   name: qbittorrent
 spec:
-  selector: {app: qbittorrent}
+  selector: { app: qbittorrent }
   ports:
-    - {name: http, port: 8080, targetPort: http}
+    - { name: http, port: 8080, targetPort: http }

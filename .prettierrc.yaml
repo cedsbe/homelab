@@ -1,0 +1,9 @@
+# Formatter for YAML and JSON (Markdown is formatted by rumdl, HCL by terraform fmt).
+printWidth: 160
+proseWrap: preserve
+bracketSpacing: true
+singleQuote: false
+overrides:
+  - files: "*.yaml"
+    options:
+      tabWidth: 2

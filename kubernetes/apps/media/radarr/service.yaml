@@ -3,6 +3,6 @@ kind: Service
 metadata:
   name: radarr
 spec:
-  selector: {app: radarr}
+  selector: { app: radarr }
   ports:
-    - {name: http, port: 7878, targetPort: http}
+    - { name: http, port: 7878, targetPort: http }
