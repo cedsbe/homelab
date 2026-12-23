@@ -1,0 +1,2 @@
+# Chart defaults for now. Settings go under the dependency name (argo-cd).
+argo-cd: {}

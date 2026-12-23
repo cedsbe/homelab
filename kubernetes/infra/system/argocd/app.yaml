@@ -1,0 +1,2 @@
+namespace: argocd
+autoSync: false # Argo CD manages itself: review the diff, then sync manually

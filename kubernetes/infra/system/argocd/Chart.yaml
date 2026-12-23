@@ -1,0 +1,7 @@
+apiVersion: v2
+name: argocd
+version: 0.0.0 # wrapper chart, not published
+dependencies:
+  - name: argo-cd
+    version: 10.20.13 # after a change run: task helm:deps (commit Chart.lock)
+    repository: https://argoproj.github.io/argo-helm

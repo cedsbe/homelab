@@ -26,7 +26,7 @@ Single-node Talos Linux Kubernetes cluster on a Lenovo ThinkCentre M70q Gen 1 (i
   - Own manifests: hand-written YAML plus `kustomization.yaml`. Use Kustomize sparingly. Do NOT use the bjw-s `app-template` chart (the owner wants the practice).
   - Third-party Helm charts: wrapper chart (`Chart.yaml` with a dependency, `Chart.lock`, `values.yaml` nested under the dependency name).
   - Plain-manifest folders always need a `kustomization.yaml`, otherwise `app.yaml` would be applied as a manifest.
-- Cilium is the only app with `autoSync: false` (manual sync, a bad CNI change can cut Argo CD off). It is bootstrapped by `bootstrap/helmfile.yaml` from the same wrapper chart, then adopted by Argo CD.
+- Cilium and Argo CD itself are the only apps with `autoSync: false` (manual sync, a bad CNI or Argo CD change can cut Argo CD off). Both are bootstrapped by `bootstrap/helmfile.yaml` from the same wrapper chart, then adopted by Argo CD.
 - Workloads: `runAsNonRoot`, `readOnlyRootFilesystem` where possible, drop ALL capabilities, seccomp `RuntimeDefault`, sensible memory limits, `TZ=America/Toronto`.
 - Media apps must use the same mount path (`/data`) so hardlinks and atomic moves work.
 - Pin versions (charts, images, tools). Renovate bumps them. Talos upgrades must never auto-merge.
