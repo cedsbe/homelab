@@ -51,7 +51,7 @@ resource "azurerm_role_assignment" "tf_plan_reader" {
 
 # Writing the state blob is needed for the state lease, even for a plan.
 resource "azurerm_role_assignment" "tf_plan_state" {
-  scope                = azurerm_storage_container.tf_backend.resource_manager_id
+  scope                = azurerm_storage_container.tf_backend.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = azuread_service_principal.tf_plan.object_id
 }
@@ -94,7 +94,7 @@ resource "azurerm_role_assignment" "tf_apply_landing" {
 }
 
 resource "azurerm_role_assignment" "tf_apply_state" {
-  scope                = azurerm_storage_container.tf_backend.resource_manager_id
+  scope                = azurerm_storage_container.tf_backend.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = azuread_service_principal.tf_apply.object_id
 }
