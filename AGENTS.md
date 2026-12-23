@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI coding agents working in this repo. Open work: `docs/PLAN.md`. If present, `docs/PRIVATE-CONTEXT.md` has background and the reasons behind decisions (local only, gitignored, absent in a fresh clone).
+Guidance for AI coding agents working in this repo. Open work: `docs/PLAN_TODO.md`, finished work: `docs/PLAN_DONE.md`. When a task is finished, move it from TODO to DONE in the same commit, with the date. If present, `docs/PRIVATE-CONTEXT.md` has background and the reasons behind decisions (local only, gitignored, absent in a fresh clone).
 
 ## What this is
 

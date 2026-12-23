@@ -14,7 +14,7 @@ paths = ['''^kubernetes/.+\.ya?ml$''']
 regexTarget = "line"
 regexes = ['''^\s+[A-Za-z0-9_.-]+:\s+Ag[A-Za-z0-9+/=]{300,}\s*$''']
 
-# Tailscale keys, for the subnet router planned in docs/PLAN.md.
+# Tailscale keys, for the subnet router planned in docs/PLAN_TODO.md.
 [[rules]]
 id = "tailscale-key"
 description = "Tailscale auth key, API key or OAuth client secret"

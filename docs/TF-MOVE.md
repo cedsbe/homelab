@@ -49,7 +49,7 @@ Findings:
 
 ## Principles
 
-- **Move state, do not import.** The backend stays the same Azure storage account and the state keys stay the same (see `docs/PLAN.md` section 5). Existing resources keep their addresses, so no `import` is needed for them.
+- **Move state, do not import.** The backend stays the same Azure storage account and the state keys stay the same (see `docs/PLAN_DONE.md`). Existing resources keep their addresses, so no `import` is needed for them.
 - **Code first, unchanged.** Copy the code as it is, get `No changes` from `terraform plan`, then refactor in small steps, one plan at a time.
 - **Freeze home-infra first.** Two repos must never apply to the same state.
 - **Secrets move to SOPS + age**, following the repo convention: `terraform/<dir>/secrets.sops.env`, read with `sops exec-env` as `CLOUDFLARE_API_TOKEN`, `ARM_*` and `TF_VAR_*`.
@@ -106,7 +106,7 @@ Suggested order: `cloudflare` first (lowest risk, highest value: ghiot.ca), then
 ## Phase 1: freeze home-infra
 
 - [ ] Disable the workflow: `gh workflow disable "Terraform Azure Global Workflow" -R cedsbe/home-infra` (its apply step never ran, but a plan still takes a state lock).
-- [ ] Disable Renovate there and close its PRs (already in `docs/PLAN.md`).
+- [x] Disable Renovate there and close its PRs (done, see `docs/PLAN_DONE.md`).
 - [ ] From now on, run Terraform only from homelab.
 
 ## Phase 2: copy the code as it is
@@ -226,7 +226,7 @@ Local applies are enough to finish the move. When CI is added:
 - [ ] **Dropped states:** do not run `terraform destroy` for `kubernetes` and `windows` (Proxmox is gone, the provider would fail). Keep the encrypted snapshots from Phase 0, then, once versioning and soft delete are on and the snapshots are verified readable (and the Talos PKI in `kubernetes.tfstate` is confirmed not to be used by the current cluster), delete the blobs: `az storage blob delete --auth-mode login --account-name <sa> -c tf-backend -n <key>`.
 - [x] **Old federated credentials (done 2026-12-19):** remove `github-oidc-home-infra-pr` and `github-oidc-home-infra-main` once homelab CI works (or right away if CI stays local).
 - [ ] **Rotate what sat in the public repo behind git-crypt:** the Cloudflare API token, the GitHub token for the Static Web App, the n8n client secret (bump `rotate_when_changed`), the Pocket ID and Argo CD secrets if still in use. The Proxmox token is moot. Anyone with an old git-crypt key can still decrypt history.
-- [ ] README link to homelab, then `gh repo archive cedsbe/home-infra` (already in `docs/PLAN.md`).
+- [x] README link to homelab, then `gh repo archive cedsbe/home-infra` (done, see `docs/PLAN_DONE.md`).
 
 ## Taskfile
 

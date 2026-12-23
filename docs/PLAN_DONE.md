@@ -1,0 +1,52 @@
+# Plan: done
+
+Finished work, newest topics first inside each section. Open work is in [PLAN_TODO.md](PLAN_TODO.md).
+
+**Rule:** when a task is finished, it moves here from [PLAN_TODO.md](PLAN_TODO.md), in the same commit, with the date when it is known.
+
+## Cluster
+
+- [x] Talos on the M70q (topf), etcd bootstrapped, kubeconfig fetched. State on 2026-12-18: one node, Argo CD apps all Synced and Healthy. State on 2026-12-23: Talos v1.14.8, Kubernetes v1.37.1, 17 apps
+- [x] Cilium (kube-proxy replacement, LB IPAM, L2 announcements, Gateway API), adopted by Argo CD with manual sync
+- [x] Argo CD, one ApplicationSet for every `app.yaml` folder
+- [x] Sealed Secrets, and its sealing key backed up outside the repo
+- [x] cert-manager, Cloudflare API token as a SealedSecret, ClusterIssuer `cloudflare-cluster-issuer`, wildcard certificate `*.k8s.ghiot.ca`
+- [x] OpenEBS hostpath
+- [x] Metrics Server and kubelet-serving-cert-approver (versions pinned)
+- [x] Intel GPU device plugin for Jellyfin QSV (a QSV encode was tested in the pod)
+- [x] Local setup: `mise install && mise lock`, `task helm:deps`, age key (public key in `.sops.yaml`, private key backed up outside the repo), placeholders filled (LB IP range, Gateway IP, NAS IP and NFS path, repo URL), exact versions pinned
+- [x] Public repo `cedsbe/homelab` created and pushed
+
+## Hardware and network
+
+- [x] Machine type confirmed, BIOS updated, Talos ISO built from `talos/schematic.yaml` (schematic ID in Git), `talos/topf.yaml` written (topf version pinned)
+- [x] Rogers gateway in bridge mode, UDR7 routing `10.0.0.0/24`, DHCP `10.0.0.64` to `10.0.0.127`
+- [x] Static IP for the node, `10.0.0.128`, outside the DHCP range
+- [x] `jellyfin.k8s.ghiot.ca` resolves to the private Gateway IP at home through every resolver tested (no local DNS record needed)
+- [x] Port forward `6881` TCP and UDP on the UDR7 to the qBittorrent peer Service (`10.0.0.205`). Reachability from the internet is still to be confirmed, see the plan to do
+
+## Media
+
+- [x] Jellyfin, qBittorrent, Prowlarr, Sonarr and Radarr deployed with one `/data` mount, hardlink between `/data/torrents` and a library folder tested
+- [x] Connections between the apps: Prowlarr feeds Radarr and Sonarr, both use qBittorrent, both have a Jellyfin connection ("Update Library" on import, upgrade and rename, set through the API). Jellyfin real-time monitoring is off on the NFS libraries
+- [x] Library imported in Radarr and Sonarr, Sonarr tested end to end
+- [x] Quality and size defaults decided: cap 33 MB/min, x265 allowed, Configarr for config as code
+- [x] Configarr (daily CronJob 04:30) applies the quality definitions, the TRaSH profiles and custom formats ("HD Bluray + WEB" in Radarr, "WEB-1080p" in Sonarr) and the TRaSH Jellyfin naming for new downloads only, existing files are not renamed. It runs for real since the dry-run was reviewed
+- [x] Seed ratio 2 for TorrentLeech (Prowlarr, synced to both apps), qBittorrent global ratio limit 2 with action pause, categories `radarr` and `sonarr` with Automatic Torrent Management and save paths `/data/torrents/radarr` and `/data/torrents/sonarr`, minimum free space 50 GB in both apps. These are set in the apps, not in Git
+
+## Terraform and GitHub
+
+- [x] Terraform moved from `cedsbe/home-infra` to `terraform/` (2026-12-19 to 2026-12-20): `cloudflare`, `azure` and `landing` with the same state keys and empty plans. Details and the progress log in [TF-MOVE.md](TF-MOVE.md)
+- [x] Cloudflare: four zones, DNS records, `ghiot.ca` wildcard, email routing, zone settings. New scoped API token created with the `cf` CLI
+- [x] Azure: state storage account hardened (Entra ID only, TLS 1.2, versioning and soft delete), Key Vault kept empty for manual backups, new limited GitHub OIDC identities for this repo (plan and apply), old OIDC app removed
+- [x] `terraform/github` (public repositories only): repo settings, vulnerability alerts as their own resource, a ruleset on `main` (no force push or deletion, linear history), the `production` environment
+- [x] `cedsbe/home-infra` archived (2026-12-20): workflows disabled, Renovate disabled and its PRs closed, old state blobs deleted (age-encrypted snapshots kept), README link added. The old Cloudflare and GitHub tokens were already invalid, n8n went with its app, Pocket ID and Argo CD died with the old cluster and were not reused
+
+## Tooling, hooks and CI (2026-12-23)
+
+- [x] tflint with the strictest rules (`.tflint.hcl`: terraform ruleset with all rules, azurerm ruleset), `task tf:lint`
+- [x] Git hooks with prek (`.pre-commit-config.yaml`): hygiene, gitleaks, plaintext secret guards, yamllint, prettier, rumdl, shellcheck, shfmt, terraform fmt and validate, tflint, cspell, schemas, kubeconform, trivy, actionlint, zizmor. Accepted trivy findings are in `.trivyignore.yaml` with reasons
+- [x] CI as the real enforcement: `.github/workflows/lint.yml` runs the secret scan on the whole history and `task lint:all` on every pull request and push to main, tools pinned by mise, actions pinned by SHA, read only token, zizmor online audit as a separate step. The first run failed on missing Helm repositories on the fresh runner (fixed in `scripts/k8s-validate.sh`), the second run passed in 1m30s
+- [x] Renovate custom managers for Talos (`topf.yaml` and `Taskfile.yml`, grouped with `talosctl`), Kubernetes and the Gateway API CRD URL (capped below 1.7.0, the version range Cilium 1.20 supports), and the pre-commit manager for the hook tags
+- [x] Every mise tool pinned to an exact version (`talosctl` matches the node), Jellyfin image pinned by digest, `required_version = "~> 1.15"` in every Terraform stack
+- [x] The first Renovate batch, merged after testing each update on the cluster or with a plan: Cilium 1.20.6, cert-manager 1.22.0, Argo CD chart 10.20.13 (app v3.6.7), Prowlarr 3.2.1, Sonarr 5.0.0.3190 (v5 pre-release, owner's choice), Configarr 1.43.1, provider bumps for cloudflare 5.30.0, azuread 3.10.0, azurecaf 2.0.0 and azurerm 5.16.0 (the v5 migration was tracked in PR #18), and the mise tools (azure-cli, uv, cloudflare-cf, kubectl, helmfile, argocd, talosctl lockfile)
