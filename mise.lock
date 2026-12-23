@@ -5,7 +5,7 @@ lockfile_version = 5
 [[tools.age]]
 version = "1.4.0"
 backend = "aqua:FiloSottile/age"
-specifiers = ["latest"]
+specifiers = ["1.4.0"]
 
 [tools.age."platforms.linux-arm64"]
 checksum = "sha256:2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436"
@@ -52,7 +52,7 @@ provenance = "github-attestations"
 [[tools.argocd]]
 version = "3.6.7"
 backend = "aqua:argoproj/argo-cd"
-specifiers = ["latest"]
+specifiers = ["3.6.7"]
 
 [tools.argocd."platforms.linux-arm64"]
 checksum = "sha256:073bd0bb7efd6c3d095aeed40b251e59146cec8cb29b75131a343c9679864bc4"
@@ -119,7 +119,7 @@ repository = "github.com/cloudflare/cf"
 version = "10.7.0"
 aube = { path = ".mise/locks/cspell/10.7.0", digest = "sha256:b326aec92a9027ab4b466f0e68db1bd43109865979bf4c493855c84acc4dda9a" }
 backend = "npm:cspell"
-specifiers = ["latest"]
+specifiers = ["10.7.0"]
 
 [tools.cspell.provenance]
 repository = "github.com/streetsidesoftware/cspell"
@@ -168,7 +168,7 @@ url_api = "https://api.github.com/repos/postfinance/topf/releases/assets/6686243
 [[tools.helm]]
 version = "4.3.3"
 backend = "aqua:helm/helm"
-specifiers = ["latest"]
+specifiers = ["4.3.3"]
 
 [tools.helm."platforms.linux-arm64"]
 checksum = "sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
@@ -201,7 +201,7 @@ url = "https://get.helm.sh/helm-v4.3.3-windows-amd64.tar.gz"
 [[tools.helmfile]]
 version = "1.9.0"
 backend = "packslip:github.com/helmfile/helmfile"
-specifiers = ["latest"]
+specifiers = ["1.9.0"]
 
 [tools.helmfile."platforms.linux-arm64"]
 checksum = "sha256:4cc00f45bfab617804d442c157e9c1cf302ec762508316d2108e501717390aec"
@@ -295,7 +295,7 @@ provenance = "github-attestations"
 [[tools.kubectl]]
 version = "1.38.0"
 backend = "aqua:kubernetes/kubernetes/kubectl"
-specifiers = ["latest"]
+specifiers = ["1.38.0"]
 
 [tools.kubectl."platforms.linux-arm64"]
 checksum = "sha256:221b7e17e75568a6b65f8c73e8c2db5392784c0083328b83e9c80e603817eee0"
@@ -328,7 +328,7 @@ url = "https://dl.k8s.io/v1.38.0/bin/windows/amd64/kubectl.exe"
 [[tools.kubeseal]]
 version = "0.41.2"
 backend = "aqua:bitnami/sealed-secrets"
-specifiers = ["latest"]
+specifiers = ["0.41.2"]
 
 [tools.kubeseal."platforms.linux-arm64"]
 checksum = "sha256:8a73c0b252f6c0e8752a7a749da51f55a6e99dc5603e3bd29ed3c00ff9e82db2"
@@ -375,7 +375,7 @@ url_api = "https://api.github.com/repos/bitnami/sealed-secrets/releases/assets/6
 [[tools.sops]]
 version = "3.13.3"
 backend = "aqua:getsops/sops"
-specifiers = ["latest"]
+specifiers = ["3.13.3"]
 
 [tools.sops."platforms.linux-arm64"]
 checksum = "sha256:53b0abacd38ef1b12a66d6c100956691b9cefce018d91f81e73ddf7438b94d77"
@@ -420,56 +420,56 @@ url_api = "https://api.github.com/repos/getsops/sops/releases/assets/486808200"
 provenance = "cosign"
 
 [[tools.talosctl]]
-version = "1.15.0"
+version = "1.14.8"
 backend = "aqua:siderolabs/talos"
-specifiers = ["latest"]
+specifiers = ["1.14.8"]
 
 [tools.talosctl."platforms.linux-arm64"]
-checksum = "sha256:039f7b831dabb96a7811d9e7330a974e9cbf16d6e6f81406a54b1a47ec146399"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-linux-arm64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/927952077"
+checksum = "sha256:8ccbb38dce92262f72f1f520b19c64c1f74cae9f21e3419f86aaf170cb0083b0"
+url = "https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-linux-arm64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/855010445"
 provenance = "cosign"
 
 [tools.talosctl."platforms.linux-arm64-musl"]
-checksum = "sha256:039f7b831dabb96a7811d9e7330a974e9cbf16d6e6f81406a54b1a47ec146399"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-linux-arm64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/927952077"
+checksum = "sha256:8ccbb38dce92262f72f1f520b19c64c1f74cae9f21e3419f86aaf170cb0083b0"
+url = "https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-linux-arm64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/855010445"
 provenance = "cosign"
 
 [tools.talosctl."platforms.linux-x64"]
-checksum = "sha256:609de34d0484df86edd70c75b6718e5de7260f11ca7b55cd68bc629d8fccd8da"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-linux-amd64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/927952055"
+checksum = "sha256:cb13f4841d9c41763bf5e95a8a069bfac5d5e914bb99d4d0f3d53ce3b63a7ece"
+url = "https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-linux-amd64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/855010468"
 provenance = "cosign"
 
 [tools.talosctl."platforms.linux-x64-musl"]
-checksum = "sha256:609de34d0484df86edd70c75b6718e5de7260f11ca7b55cd68bc629d8fccd8da"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-linux-amd64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/927952055"
+checksum = "sha256:cb13f4841d9c41763bf5e95a8a069bfac5d5e914bb99d4d0f3d53ce3b63a7ece"
+url = "https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-linux-amd64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/855010468"
 provenance = "cosign"
 
 [tools.talosctl."platforms.macos-arm64"]
-checksum = "sha256:09128abdc02211ad46ff4061fddb35e677f899b01cb4d27eb88029a0a9fe88e6"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-darwin-arm64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/927952098"
+checksum = "sha256:36d7d40bed75ce03e9a8e78b782b7d56b75d819fe2fe27447388149e4ab83c84"
+url = "https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-darwin-arm64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/855010427"
 provenance = "cosign"
 
 [tools.talosctl."platforms.macos-x64"]
-checksum = "sha256:159d7bc16ed1bf167b695bbf452037293d9cdc5b12621b22ff3b7666e6d4b4a7"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-darwin-amd64"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/927952054"
+checksum = "sha256:45f25aa82328709acdc8e7533bce798a978dc3bcc04776a42f1662fedb33f983"
+url = "https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-darwin-amd64"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/855010425"
 provenance = "cosign"
 
 [tools.talosctl."platforms.windows-x64"]
-checksum = "sha256:e7c6b765d51236939f2cf51ff654512528c79b3fa9aa43c579f4ab3720f501f0"
-url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-windows-amd64.exe"
-url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/927952043"
+checksum = "sha256:25f704550b5a9a6c9c3af279b38cfbdca93795a9cc0d227aa82528fdf2ec5f3e"
+url = "https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-windows-amd64.exe"
+url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/855010467"
 provenance = "cosign"
 
 [[tools.task]]
 version = "3.55.0"
 backend = "aqua:go-task/task"
-specifiers = ["latest"]
+specifiers = ["3.55.0"]
 
 [tools.task."platforms.linux-arm64"]
 checksum = "sha256:6dadcfe592c04b1ac4cbb3175cf4388a61e01359ce699164a2ddf441a50d36db"
@@ -516,7 +516,7 @@ url_api = "https://api.github.com/repos/go-task/task/releases/assets/819289238"
 [[tools.terraform]]
 version = "1.17.3"
 backend = "aqua:hashicorp/terraform"
-specifiers = ["latest"]
+specifiers = ["1.17.3"]
 
 [tools.terraform."platforms.linux-arm64"]
 checksum = "sha256:f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db"
