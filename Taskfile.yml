@@ -143,6 +143,11 @@ tasks:
     cmds:
       - scripts/restore-config.sh '{{.APP}}' '{{.FILE}}' {{.DRY}}
 
+  test:pod-policy:
+    desc: "Compare our pod policies with PodSecurity on test pods (server-side dry runs in the empty policy-test namespace)"
+    cmds:
+      - scripts/test-pod-policy.sh
+
   seal:value:
     desc: "Seal one secret value typed (hidden) in the terminal. Usage: task seal:value NAME=cloudflare-api-token NAMESPACE=cert-manager KEY=api-token OUT=path/to/sealed.yaml"
     requires:

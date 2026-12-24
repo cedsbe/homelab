@@ -1,0 +1,4 @@
+# ValidatingAdmissionPolicies (built into Kubernetes, CEL rules). Namespaces are cluster-scoped
+# and so are the policies, the namespace below is only a formality.
+namespace: default
+autoSync: true
