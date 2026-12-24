@@ -17,12 +17,12 @@ Review, findings and proposals are in [policies.md](policies.md) (survey of 2026
 
 - [ ] Quick wins:
   - [ ] PodSecurity labels in Git: written in `kubernetes/infra/system/namespaces/`, not synced yet. After the sync check the labels with `kubectl get ns --show-labels` and that a privileged pod is refused in `media` (`kubectl -n media run t --image=busybox --privileged --dry-run=server`). Later: `enforce: restricted` for `argocd`, `cert-manager` and `gateway` (they already comply), and for `media` once the NFS volumes are PVCs and Jellyfin runs non-root
-  - [ ] Memory limits for Argo CD, Cilium and Hubble, a `LimitRange` and a `ResourceQuota` in `media` (finding 5). The media pods already have memory limits.
+  - [ ] Memory limits for Argo CD, Cilium and Hubble, a `LimitRange` and a `ResourceQuota` in `media` (finding 5): written 2026-12-23 (values from `kubectl top`, 3 to 6 times the observed use). Still to do: sync Argo CD (manual, it restarts its own pods), sync Cilium (manual, the agent restarts, do it when nothing important is running), `kubectl top` again after a week to adjust. Not covered: the Hubble certificate generation job (the chart has no key for it, it runs for seconds)
 - [ ] `media`: default-deny Cilium network policies, audit mode with Hubble first, then enforce
 - [ ] NFS through a PV and PVC so `media` can enforce PodSecurity `restricted`
 - [ ] Network policies for the other namespaces (`kube-system` last)
 - [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md: `pod-baseline` and `homelab-conventions` are live on `Warn` and `Audit` (see DONE), `task test:pod-policy` passes. Still to do:
-  - [ ] Fix what the real workloads trigger: Jellyfin is not `runAsNonRoot`, `argocd-redis` and `argocd-repo-server` have no memory limit (the memory limits quick win). Then move `homelab-conventions` to `Deny`
+  - [ ] Fix what the real workloads trigger: Jellyfin is not `runAsNonRoot`, the Argo CD components have no memory limit (the memory limits quick win, in a PR). Then move `homelab-conventions` to `Deny`
   - [ ] Move `pod-baseline` to `Deny` (the namespace labels stay as the second line), after a few days without a surprise
   - [ ] Policies for the workload kinds (Deployment, StatefulSet, CronJob), so a bad manifest fails at `kubectl apply` or at the Argo CD sync and not later as a ReplicaSet event
 - [ ] Argo CD projects `infra` and `apps`, lock the `default` project
