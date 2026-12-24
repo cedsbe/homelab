@@ -12,6 +12,7 @@ spec:
     metadata:
       labels: { app: jellyfin }
     spec:
+      automountServiceAccountToken: false # nothing here talks to the Kubernetes API
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000

@@ -12,6 +12,7 @@ spec:
     metadata:
       labels: { app: prowlarr }
     spec:
+      automountServiceAccountToken: false # nothing here talks to the Kubernetes API
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
