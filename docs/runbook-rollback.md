@@ -36,7 +36,7 @@ Sonarr, Radarr and Prowlarr migrate their SQLite database forward on start. An o
 
 1. Backups made by `task backup:config APP=<app>` are in `~/homelab-backups/` (Sonarr, Radarr, Prowlarr, qBittorrent, Jellyfin). Make one before a risky merge, and copy the folder off this laptop: it holds API keys.
 2. Check a backup first: `task restore:config APP=<app> FILE=<tar> DRY=--dry-run` (read-only, the app keeps running).
-3. Restore: `task restore:config APP=<app> FILE=<tar>`. It asks you to type the app name, takes a safety backup of the current state, scales the app to 0, extracts into the volume from a helper pod, and scales back to 1.
+3. Restore: `task restore:config APP=<app> FILE=<tar>`. It asks you to type the app name, takes a safety backup of the current state, pauses the Argo CD application controller (selfHeal would scale the app back up within seconds, and the ApplicationSet puts a paused sync policy back), scales the app to 0, extracts into the volume from a helper pod, scales back to 1 and resumes Argo CD. An exit trap does the scale-up and the resume on any error or Ctrl-C. If the script is killed hard, check `kubectl -n argocd get sts argocd-application-controller` (replicas 1) and `kubectl -n media get deploy`. GitOps is off for the minute or two the restore takes
 4. Prefer the app's own backup zip when there is one (Sonarr, Radarr, Prowlarr: System, Backup, Restore). The tar is taken from the running pod, so a SQLite database can be caught mid-write.
 
 Left out of the tar on purpose: posters (`MediaCover`), logs, caches, transcodes and Jellyfin `metadata`. They rebuild.
