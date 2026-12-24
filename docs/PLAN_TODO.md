@@ -16,7 +16,6 @@ Status on 2026-12-23: one node (`m70q`, Talos v1.14.8, Kubernetes v1.37.1), all 
 Review, findings and proposals are in [policies.md](policies.md) (survey of 2026-12-18, nothing implemented or tested yet). Order:
 
 - [ ] Quick wins:
-  - [ ] `automountServiceAccountToken: false` on the five media pods (finding 3)
   - [ ] PodSecurity labels in Git, `warn` and `audit: restricted` first (finding 4)
   - [ ] Memory limits for Argo CD, Cilium and Hubble, a `LimitRange` and a `ResourceQuota` in `media` (finding 5). The media pods already have memory limits.
 - [ ] `media`: default-deny Cilium network policies, audit mode with Hubble first, then enforce
