@@ -97,3 +97,8 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Real restore of the Radarr `/config` from a same-day tar: the app came back Running and Healthy on the restored database, all 18 apps Synced and Healthy afterwards. The test was weak on content (the backup was 12 hours old and the app idle), it proves the mechanics, not that no data was lost
 - The first attempt found two bugs in `scripts/restore-config.sh`: a helper pod name clash after a dry run, and Argo CD `selfHeal` scaling the app back to 1 within seconds. Pausing the sync policy of the Application does not work either, the ApplicationSet puts it back within 20 seconds. Fix (PR #40): the script scales the Argo CD application controller to 0 for the restore, an exit trap scales the app back up and resumes Argo CD on any exit, the helper pod name is unique and deleted with a wait. GitOps is off for the minute or two of a restore
 - A hard kill of the script (`kill -9`) skips the trap, see `docs/runbook-rollback.md` for the manual check
+
+## Security checks (2026-12-23)
+
+- Secrets at rest: the Kubernetes API server runs with `--encryption-provider-config`, with a `secretbox` provider for `secrets` and no `identity` fallback. Only the provider names were read, not the keys
+- Argo CD `anonymous.enabled` is off: the setting is not in `argocd-cm`, and an unauthenticated `GET /api/v1/applications` returns 401 (`/api/version` is public, as it is by default)

@@ -27,7 +27,6 @@ Review, findings and proposals are in [policies.md](policies.md) (survey of 2026
 - [ ] Argo CD projects `infra` and `apps`, lock the `default` project
 - [ ] Talos ingress firewall (last, lockout risk)
 - [ ] Jellyfin hardening (finding 8, the one HIGH trivy finding): non-root with the render group for QSV, `readOnlyRootFilesystem` with writable `/config`, `/cache` and `/tmp`. Test a QSV transcode afterwards, then remove the two Jellyfin entries from `.trivyignore.yaml`
-- [ ] Check what policies.md says it did not check: Talos encrypts Secrets in etcd (`secretboxEncryptionSecret`), Argo CD `anonymous.enabled` is off
 - [ ] Stricter Kubernetes policy checks in the hooks: kube-linter or Kyverno rules for the repo conventions (drop ALL, memory limits, `runAsNonRoot`). Trivy skips LOW findings (CPU limits, uid below 10000) on purpose
 - [ ] Dependency vulnerability scanning: trivy filesystem scan or OSV-Scanner (the hooks only check misconfigurations and secrets)
 

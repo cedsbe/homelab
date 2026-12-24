@@ -80,8 +80,8 @@ Talos ingress firewall (`NetworkDefaultActionConfig` and `NetworkRuleConfig`): b
 3. **Hardening:** `automountServiceAccountToken: false` on the media pods. Jellyfin: `runAsNonRoot`, read-only root filesystem with `emptyDir` for `/cache` and `/tmp`.
 4. **Resources:** memory limits for Argo CD, Cilium and Hubble in their Helm values, a `LimitRange` with a default memory limit and a `ResourceQuota` in `media`.
 5. **Admission policy as code:** `ValidatingAdmissionPolicy` (built into Kubernetes, no extra component) for the conventions in AGENTS.md: `runAsNonRoot`, drop ALL, seccomp `RuntimeDefault`, memory limit, no `:latest`, no privileged, hostPath only from an allow-list. Start with `Warn` and `Audit`, then `Deny`. Kyverno only if mutation or image signature checks are needed later.
-6. **Argo CD:** AppProjects `infra` and `apps` with a fixed list of destination namespaces and allowed cluster resources, set by the ApplicationSet. Lock the `default` project (no destinations). Check `anonymous.enabled` is off, I did not check it.
-7. **Secrets at rest:** confirm Talos encrypts Secrets in etcd (`secretboxEncryptionSecret`), I did not check it.
+6. **Argo CD:** AppProjects `infra` and `apps` with a fixed list of destination namespaces and allowed cluster resources, set by the ApplicationSet. Lock the `default` project (no destinations). `anonymous.enabled` is off (checked 2026-12-23: not set in `argocd-cm`, an unauthenticated `GET /api/v1/applications` returns 401).
+7. **Secrets at rest:** checked 2026-12-23: the Kubernetes API server runs with `--encryption-provider-config`, the file lists a `secretbox` provider for `secrets` and no `identity` fallback. Not checked: that existing Secrets were actually rewritten encrypted in etcd (it applies at write time, the cluster was built with it from the start).
 8. **Later:** Renovate `pinDigests`, image signature verification (cosign), Trivy Operator, Tetragon (already in the ideas list).
 
 ## Suggested order
