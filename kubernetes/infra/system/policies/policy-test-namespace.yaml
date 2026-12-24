@@ -1,0 +1,13 @@
+# An empty namespace to test the policies with `scripts/test-pod-policy.sh` (server-side dry runs
+# only, nothing is ever created in it). It enforces nothing and only warns, so one dry run shows
+# both the PodSecurity verdict and the verdict of our own policies side by side.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: policy-test
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/audit: baseline

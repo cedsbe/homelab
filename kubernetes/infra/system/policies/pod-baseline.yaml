@@ -1,0 +1,153 @@
+# Our own, readable copy of the Kubernetes "baseline" Pod Security Standard, written as CEL rules.
+# Source of the rules: https://kubernetes.io/docs/concepts/security/pod-security-standards/
+# The real enforcement is still done by the PodSecurity labels on the namespaces
+# (kubernetes/infra/system/namespaces). This policy only says the same thing in a form you can read,
+# and `scripts/test-pod-policy.sh` checks that both give the same verdict on a set of test pods.
+#
+# Not covered on purpose:
+#   - ephemeral containers (added with `kubectl debug`, a separate API call, not a pod create)
+#   - Windows only fields except hostProcess, `hostCgroupNamespace` (not in the pod API we run)
+# Pods are checked on create and update. A pod that exists already is not re-checked.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: pod-baseline
+spec:
+  # Ignore: if a rule cannot be evaluated, let the pod through instead of blocking the cluster.
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  variables:
+    # Containers and init containers, the rules below apply to all of them.
+    - name: containers
+      expression: >-
+        object.spec.containers +
+        object.spec.?initContainers.orValue([])
+  validations:
+    # Host namespaces: a pod must not share the node's network, process or IPC namespace.
+    - expression: "object.spec.?hostNetwork.orValue(false) == false"
+      message: "baseline: hostNetwork must not be true"
+    - expression: "object.spec.?hostPID.orValue(false) == false"
+      message: "baseline: hostPID must not be true"
+    - expression: "object.spec.?hostIPC.orValue(false) == false"
+      message: "baseline: hostIPC must not be true"
+
+    # Privileged containers have almost no isolation from the node.
+    - expression: "variables.containers.all(c, c.?securityContext.?privileged.orValue(false) == false)"
+      message: "baseline: containers must not set securityContext.privileged=true"
+
+    # Capabilities: only this list may be added (drop is always fine).
+    # cspell:disable
+    - expression: >-
+        variables.containers.all(c,
+        c.?securityContext.?capabilities.?add.orValue([]).all(cap,
+        cap in ["AUDIT_WRITE", "CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID", "KILL", "MKNOD",
+        "NET_BIND_SERVICE", "SETFCAP", "SETGID", "SETPCAP", "SETUID", "SYS_CHROOT"]))
+      message: "baseline: containers may only add the capabilities of the baseline allow-list"
+    # cspell:enable
+
+    # hostPath volumes give access to the node's file system.
+    - expression: "!object.spec.?volumes.orValue([]).exists(v, has(v.hostPath))"
+      message: "baseline: hostPath volumes are not allowed"
+
+    # hostPort opens a port on the node itself.
+    - expression: "variables.containers.all(c, c.?ports.orValue([]).all(p, p.?hostPort.orValue(0) == 0))"
+      message: "baseline: hostPort must not be set"
+
+    # The host field of probes and lifecycle hooks can point a kubelet request at another host.
+    - expression: >-
+        variables.containers.all(c,
+        c.?livenessProbe.?httpGet.?host.orValue("") == "" &&
+        c.?livenessProbe.?tcpSocket.?host.orValue("") == "" &&
+        c.?readinessProbe.?httpGet.?host.orValue("") == "" &&
+        c.?readinessProbe.?tcpSocket.?host.orValue("") == "" &&
+        c.?startupProbe.?httpGet.?host.orValue("") == "" &&
+        c.?startupProbe.?tcpSocket.?host.orValue("") == "" &&
+        c.?lifecycle.?postStart.?httpGet.?host.orValue("") == "" &&
+        c.?lifecycle.?postStart.?tcpSocket.?host.orValue("") == "" &&
+        c.?lifecycle.?preStop.?httpGet.?host.orValue("") == "" &&
+        c.?lifecycle.?preStop.?tcpSocket.?host.orValue("") == "")
+      message: "baseline: probes and lifecycle hooks must not set a host"
+
+    # AppArmor: the default profile must not be switched off.
+    - expression: >-
+        object.spec.?securityContext.?appArmorProfile.?type.orValue("RuntimeDefault")
+        in ["RuntimeDefault", "Localhost"] &&
+        variables.containers.all(c,
+        c.?securityContext.?appArmorProfile.?type.orValue("RuntimeDefault")
+        in ["RuntimeDefault", "Localhost"])
+      message: "baseline: the AppArmor profile type must be RuntimeDefault or Localhost"
+    - expression: >-
+        object.metadata.?annotations.orValue({}).all(k,
+        !k.startsWith("container.apparmor.security.beta.kubernetes.io/") ||
+        object.metadata.annotations[k] == "runtime/default" ||
+        object.metadata.annotations[k].startsWith("localhost/"))
+      message: "baseline: AppArmor annotations must be runtime/default or localhost/*"
+
+    # SELinux: only the container types, and no custom user or role.
+    - expression: >-
+        object.spec.?securityContext.?seLinuxOptions.?type.orValue("")
+        in ["", "container_t", "container_init_t", "container_kvm_t", "container_engine_t"] &&
+        variables.containers.all(c,
+        c.?securityContext.?seLinuxOptions.?type.orValue("")
+        in ["", "container_t", "container_init_t", "container_kvm_t", "container_engine_t"])
+      message: "baseline: the SELinux type must be one of the allowed container types"
+    - expression: >-
+        object.spec.?securityContext.?seLinuxOptions.?user.orValue("") == "" &&
+        object.spec.?securityContext.?seLinuxOptions.?role.orValue("") == "" &&
+        variables.containers.all(c,
+        c.?securityContext.?seLinuxOptions.?user.orValue("") == "" &&
+        c.?securityContext.?seLinuxOptions.?role.orValue("") == "")
+      message: "baseline: SELinux user and role must not be set"
+
+    # The default /proc masks must stay.
+    - expression: 'variables.containers.all(c, c.?securityContext.?procMount.orValue("Default") == "Default")'
+      message: "baseline: procMount must be Default"
+
+    # Seccomp: not switched off.
+    - expression: >-
+        object.spec.?securityContext.?seccompProfile.?type.orValue("RuntimeDefault") != "Unconfined" &&
+        variables.containers.all(c,
+        c.?securityContext.?seccompProfile.?type.orValue("RuntimeDefault") != "Unconfined")
+      message: "baseline: the seccomp profile must not be Unconfined"
+
+    # Sysctls: only the safe list.
+    # cspell:disable
+    - expression: >-
+        object.spec.?securityContext.?sysctls.orValue([]).all(s,
+        s.name in ["kernel.shm_rmid_forced", "net.ipv4.ip_local_port_range",
+        "net.ipv4.ip_unprivileged_port_start", "net.ipv4.tcp_syncookies",
+        "net.ipv4.ping_group_range", "net.ipv4.ip_local_reserved_ports",
+        "net.ipv4.tcp_keepalive_time", "net.ipv4.tcp_fin_timeout",
+        "net.ipv4.tcp_keepalive_intvl", "net.ipv4.tcp_keepalive_probes",
+        "net.ipv4.tcp_rmem", "net.ipv4.tcp_wmem",
+        "net.ipv4.tcp_slow_start_after_idle", "net.ipv4.tcp_notsent_lowat"])
+      message: "baseline: only the safe sysctls are allowed"
+    # cspell:enable
+
+    # Windows HostProcess containers have full access to the node.
+    - expression: >-
+        object.spec.?securityContext.?windowsOptions.?hostProcess.orValue(false) == false &&
+        variables.containers.all(c,
+        c.?securityContext.?windowsOptions.?hostProcess.orValue(false) == false)
+      message: "baseline: windowsOptions.hostProcess must not be true"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: pod-baseline
+spec:
+  policyName: pod-baseline
+  # Warn and Audit only for now, PodSecurity still enforces. Move to [Deny] when the test script
+  # shows the same verdicts as PodSecurity, then the namespace labels become the second line.
+  validationActions: [Warn, Audit]
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [media, argocd, cert-manager, gateway, policy-test]
