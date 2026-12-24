@@ -1,0 +1,4 @@
+# Owns the Namespace objects of media, argocd, cert-manager and gateway, to keep their PodSecurity
+# labels in Git. Namespaces are cluster-scoped, so the namespace below is only a formality.
+namespace: default
+autoSync: true
