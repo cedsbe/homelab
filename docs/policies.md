@@ -26,7 +26,7 @@ Expected and fine: Cilium runs privileged with host access, the control plane an
 | 5 | No memory limits on Argo CD, Cilium and Hubble, no quota or LimitRange | One bad deploy can OOM the only node |
 | 6 | Argo CD `default` project allows everything | A bad or malicious commit can create any cluster resource |
 | 7 | Talos API (50000), kubelet (10250) and the Kubernetes API (6443) are open to the whole LAN | Protected by mTLS only |
-| 8 | Jellyfin has a writable root filesystem and no `runAsNonRoot` | Does not follow the repo convention |
+| 8 | ~~Jellyfin has a writable root filesystem and no `runAsNonRoot`~~ Fixed 2026-12-23 (PR #54) | Did not follow the repo convention |
 | 9 | The cluster does not enforce the conventions in AGENTS.md | They hold only as long as every manifest is written correctly |
 | 10 | qBittorrent has no authentication from the LAN | Accepted for now (decision of 2026-12-18) |
 
