@@ -5,7 +5,35 @@ argo-cd:
   configs:
     params:
       server.insecure: true # the Gateway terminates TLS, the server speaks plain HTTP behind it
+  # Memory requests and limits, set 2026-12-23 from `kubectl top` (an idle cluster with 18 apps),
+  # roughly 3 to 6 times the observed use. Review after a few weeks of real use.
+  controller:
+    resources:
+      requests: { memory: 256Mi }
+      limits: { memory: 1Gi } # observed 173Mi, grows with the number of apps and resources
+  repoServer:
+    resources:
+      requests: { memory: 128Mi }
+      limits: { memory: 512Mi } # observed 46Mi, spikes when it renders a large Helm chart
+  applicationSet:
+    resources:
+      requests: { memory: 64Mi }
+      limits: { memory: 256Mi } # observed 42Mi
+  redisSecretInit:
+    resources:
+      limits: { memory: 64Mi } # a short Job that runs at install and upgrade
+  dex:
+    resources:
+      requests: { memory: 32Mi }
+      limits: { memory: 128Mi } # observed 19Mi
+  redis:
+    resources:
+      requests: { memory: 32Mi }
+      limits: { memory: 128Mi } # observed 18Mi
   server:
+    resources:
+      requests: { memory: 64Mi }
+      limits: { memory: 256Mi } # observed 33Mi
     httproute:
       enabled: true
       parentRefs:
@@ -14,6 +42,9 @@ argo-cd:
           sectionName: lan-tls
       hostnames: [argocd.k8s.ghiot.ca]
   notifications:
+    resources:
+      requests: { memory: 32Mi }
+      limits: { memory: 128Mi } # observed 27Mi
     secret:
       create: false # argocd-notifications-secret is a SealedSecret in templates/ (key: slack-token)
     notifiers:

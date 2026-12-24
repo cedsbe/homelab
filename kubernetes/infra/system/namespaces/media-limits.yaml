@@ -1,0 +1,24 @@
+# Memory guard rails for `media`. The media pods set their own limits, these catch the pods that
+# do not (a helper pod, a new app that forgot) and cap the total, so one bad rollout cannot use
+# the whole node (16 GB). Today the limits of the media pods add up to 8.5Gi with Configarr running.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: memory-defaults
+  namespace: media
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { memory: 64Mi }
+      default: { memory: 512Mi }
+      max: { memory: 4Gi }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: memory
+  namespace: media
+spec:
+  hard:
+    requests.memory: 4Gi
+    limits.memory: 12Gi
