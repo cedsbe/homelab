@@ -52,7 +52,6 @@ Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 Renovate opens the PRs. Only the phase 1 allowlist (see below and `renovate.json`) auto-merges, everything else is merged by hand.
 
 - [ ] Talos and Kubernetes: PR #20 (Talos 1.15.0, touches `topf.yaml`, `Taskfile.yml`, `.mise.toml` and `mise.lock`) and PR #19 (Kubernetes 1.38.0, `topf.yaml`). Both are minor jumps from 1.14.8 and 1.37.1. Check which Kubernetes versions Talos 1.15 supports, read the release notes, then upgrade by hand with `task talos:upgrade` (it takes an etcd snapshot first). Merge the PRs only when the node runs the new version, `talosctl` stays in step with the node
-- [ ] PR #22 (CI runner `ubuntu-26.04`): after the actionlint label fix is on `main`, rebase the PR (dependency dashboard checkbox), check that `Lint` is green on the new runner, then merge by hand (a major). Remove `.github/actionlint.yaml` when a new actionlint release knows the label
 
 ### Renovate auto-merge, from low risk to high risk
 
@@ -81,10 +80,10 @@ Tasks, in order. Do not start a phase before the previous one ran cleanly for a 
 
 Goal: a PR comment that summarizes what changed (release notes, breaking changes, migrations, what is relevant to our config) and gives a confidence level (high, medium, low) with its reasons. Automatic merge needs high. The review can only add a requirement, it never replaces `Lint`.
 
-- [ ] First real run of `.github/workflows/claude-review.yml` (comment only, first successful run 2026-12-23 on PR #21, exchange and comment format verified): still to do, the cost of a run (Console usage page for `homelab-ci`, set a monthly spend limit there), then read the verdicts of a few PRs and compare them with your own judgment
-- [ ] Least privilege review after the first runs: the allowed tools (`Read`, `Grep`, `Glob`, `gh pr view|diff|comment`, `WebFetch` for github.com and raw.githubusercontent.com), whether a hostile release note could make Claude post something unwanted, and whether `use_sticky_comment` keeps one comment per PR
+- [ ] Read the verdicts of a few more Renovate PRs and compare them with your own judgment (first runs: #21 HIGH, #22 LOW, #6 MEDIUM, all plausible). Set a monthly spend limit on the workspace `homelab-ci` in the Console (user action)
+- [ ] Least privilege, follow up: the rule `Bash(gh api repos/*)` matches only the start of the command, so flags such as `-X POST` are not blocked by the pattern (the hostile test showed Claude refusing, not the rule). Tighten (drop `gh api`, or deny `-X` and `--method`, test the patterns first) before the verdict becomes a required check or the token gets more rights
 - [ ] Verdict as a check: the job parses the confidence from Claude's reply and fails unless it is `high`, so a red check stops Renovate from merging. Validate the parsing on a few real PRs, including a hostile release note, before trusting it
-- [ ] Cost check, before enabling it for every PR (details below): run it on 3 to 5 real PRs, read the real cost of each run in the action's run summary and the Console usage page, write the measured figure here, then set the spend limit to about 3 times the monthly estimate
+- [ ] Cost check: measured $0.075 to $0.11 per run on 5 runs (6 to 14 turns, under a minute). Still to do: compare with the Console usage page, then enable for all Renovate PRs as it already is, and decide whether Haiku 5.5 is worth testing (not urgent at this cost)
 - [ ] Decide the model on measured results: Sonnet 5.5 first, try Haiku 5.5 (about 20 times cheaper per token) and keep it if the verdicts match
 
 **Cost of the Claude review (estimates, not measured yet).**
