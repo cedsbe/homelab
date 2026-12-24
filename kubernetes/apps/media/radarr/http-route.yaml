@@ -6,6 +6,7 @@ spec:
   parentRefs:
     - name: internal
       namespace: gateway
+      sectionName: https
   hostnames: [radarr.k8s.ghiot.ca]
   rules:
     - backendRefs:

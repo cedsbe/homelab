@@ -11,6 +11,7 @@ argo-cd:
       parentRefs:
         - name: internal
           namespace: gateway
+          sectionName: https
       hostnames: [argocd.k8s.ghiot.ca]
   notifications:
     secret:
