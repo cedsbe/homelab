@@ -28,12 +28,6 @@ misconfigurations:
     statement: Both repositories are public on purpose. Only public repositories are managed in this stack.
 
   # --- Kubernetes ---
-  - id: KSV-0012
-    paths: [kubernetes/apps/media/jellyfin/deployment.yaml]
-    statement: Known gap, tracked in docs/policies.md (item 8). The container needs the render group for QSV before it can run non-root.
-  - id: KSV-0014
-    paths: [kubernetes/apps/media/jellyfin/deployment.yaml]
-    statement: Known gap, tracked in docs/policies.md (item 8).
   - id: KSV-01010
     paths: [kubernetes/apps/media/configarr/configmap.yaml]
     statement: False positive. The ConfigMap only references the API keys (!env), the values are in a SealedSecret.

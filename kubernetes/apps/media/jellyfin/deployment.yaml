@@ -14,6 +14,7 @@ spec:
     spec:
       automountServiceAccountToken: false # nothing here talks to the Kubernetes API
       securityContext:
+        runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
@@ -31,13 +32,22 @@ spec:
             limits: { memory: 3Gi, gpu.intel.com/i915: "1" }
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities: { drop: [ALL] }
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: media, mountPath: /data, readOnly: true }
+            - { name: cache, mountPath: /cache } # image cache, transcodes, font cache (JELLYFIN_CACHE_DIR)
+            - { name: tmp, mountPath: /tmp }
       volumes:
         - name: config
           persistentVolumeClaim: { claimName: jellyfin-config }
+        # Scratch space on the node disk. The size limits protect the node: Kubernetes evicts the pod
+        # if one is exceeded, and Jellyfin rebuilds the cache.
+        - name: cache
+          emptyDir: { sizeLimit: 20Gi }
+        - name: tmp
+          emptyDir: { sizeLimit: 2Gi }
         - name: media
           nfs:
             server: 10.0.0.250
