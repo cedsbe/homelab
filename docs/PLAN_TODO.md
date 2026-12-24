@@ -21,10 +21,10 @@ Review, findings and proposals are in [policies.md](policies.md) (survey of 2026
 - [ ] `media`: default-deny Cilium network policies, audit mode with Hubble first, then enforce
 - [ ] NFS through a PV and PVC so `media` can enforce PodSecurity `restricted`
 - [ ] Network policies for the other namespaces (`kube-system` last)
-- [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md. Written 2026-12-23 in `kubernetes/infra/system/policies/` (`pod-baseline`, a readable copy of the baseline standard, and `homelab-conventions`), both on `Warn` and `Audit`, bound to media, argocd, cert-manager, gateway and policy-test. Still to do:
-  - [ ] Sync it, run `task test:pod-policy` (every verdict of `pod-baseline` must equal PodSecurity, the convention cases must be flagged), fix the rules that differ
-  - [ ] Read the warnings the real pods produce (`kubectl -n media get events`, a `kubectl rollout restart` shows them) and fix the workloads or the rules
-  - [ ] Then `Deny` for `pod-baseline` (the namespace labels stay as the second line), and `Deny` for `homelab-conventions` once every workload complies (Jellyfin does not yet)
+- [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md: `pod-baseline` and `homelab-conventions` are live on `Warn` and `Audit` (see DONE), `task test:pod-policy` passes. Still to do:
+  - [ ] Fix what the real workloads trigger: Jellyfin is not `runAsNonRoot`, `argocd-redis` and `argocd-repo-server` have no memory limit (the memory limits quick win). Then move `homelab-conventions` to `Deny`
+  - [ ] Move `pod-baseline` to `Deny` (the namespace labels stay as the second line), after a few days without a surprise
+  - [ ] Policies for the workload kinds (Deployment, StatefulSet, CronJob), so a bad manifest fails at `kubectl apply` or at the Argo CD sync and not later as a ReplicaSet event
 - [ ] Argo CD projects `infra` and `apps`, lock the `default` project
 - [ ] Talos ingress firewall (last, lockout risk)
 - [ ] Jellyfin hardening (finding 8, the one HIGH trivy finding): non-root with the render group for QSV, `readOnlyRootFilesystem` with writable `/config`, `/cache` and `/tmp`. Test a QSV transcode afterwards, then remove the two Jellyfin entries from `.trivyignore.yaml`
