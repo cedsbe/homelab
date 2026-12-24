@@ -1,4 +1,4 @@
-# Plain HTTP only redirects to HTTPS. The app routes attach to the `https` listener (sectionName),
+# Plain HTTP only redirects to HTTPS. The app routes attach to the `lan-tls` listener (sectionName),
 # so nothing is served on port 80 except this redirect. 301 is the code the Gateway API accepts
 # for a permanent redirect (301 or 302 only), clients turn a POST into a GET, so use HTTPS from the start.
 apiVersion: gateway.networking.k8s.io/v1
@@ -9,7 +9,7 @@ metadata:
 spec:
   parentRefs:
     - name: internal
-      sectionName: http
+      sectionName: lan-plain
   rules:
     - filters:
         - type: RequestRedirect
