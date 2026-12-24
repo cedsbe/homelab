@@ -104,9 +104,12 @@ spec:
         c.?securityContext.?seLinuxOptions.?role.orValue("") == "")
       message: "baseline: SELinux user and role must not be set"
 
-    # The default /proc masks must stay.
-    - expression: 'variables.containers.all(c, c.?securityContext.?procMount.orValue("Default") == "Default")'
-      message: "baseline: procMount must be Default"
+    # The default /proc masks must stay. Exception in the standard: a pod with its own user
+    # namespace (hostUsers: false) may unmask /proc, root in it is not root on the node.
+    - expression: >-
+        object.spec.?hostUsers.orValue(true) == false ||
+        variables.containers.all(c, c.?securityContext.?procMount.orValue("Default") == "Default")
+      message: "baseline: procMount must be Default, unless the pod uses a user namespace (hostUsers: false)"
 
     # Seccomp: not switched off.
     - expression: >-
