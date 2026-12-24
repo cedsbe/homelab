@@ -16,7 +16,6 @@ Status on 2026-12-23: one node (`m70q`, Talos v1.14.8, Kubernetes v1.37.1), all 
 Review, findings and proposals are in [policies.md](policies.md) (survey of 2026-12-18, nothing implemented or tested yet). Order:
 
 - [ ] Quick wins:
-  - [ ] HTTP to HTTPS redirect (finding 2): merged in #43, the five media apps answered 301 to https after the sync (propagation to the Gateway proxy takes about a minute). The listeners are renamed `lan-plain` and `lan-tls` in a follow-up PR. Still to do: sync the `argocd` app by hand (autoSync is off), then test again all six hostnames: `curl -sI http://<app>.k8s.ghiot.ca` gives 301, `curl -skI https://<app>.k8s.ghiot.ca` still answers. Then tick it and move it to DONE
   - [ ] `automountServiceAccountToken: false` on the five media pods (finding 3)
   - [ ] PodSecurity labels in Git, `warn` and `audit: restricted` first (finding 4)
   - [ ] Memory limits for Argo CD, Cilium and Hubble, a `LimitRange` and a `ResourceQuota` in `media` (finding 5). The media pods already have memory limits.

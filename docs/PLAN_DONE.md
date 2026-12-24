@@ -102,3 +102,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 
 - Secrets at rest: the Kubernetes API server runs with `--encryption-provider-config`, with a `secretbox` provider for `secrets` and no `identity` fallback. Only the provider names were read, not the keys
 - Argo CD `anonymous.enabled` is off: the setting is not in `argocd-cm`, and an unauthenticated `GET /api/v1/applications` returns 401 (`/api/version` is public, as it is by default)
+
+## HTTP to HTTPS redirect (2026-12-23)
+
+- `kubernetes/infra/network/gateway/http-redirect.yaml`: one HTTPRoute on the `lan-plain` listener (port 80) redirects every `*.k8s.ghiot.ca` host to https with a 301. The five media routes and the Argo CD route attach to the `lan-tls` listener only. The Gateway listeners are named `lan-plain` and `lan-tls` on purpose, they are our own labels (the field that points at them is `sectionName`), not protocol names (PRs #43 and #44)
+- Tested after the sync: all six hostnames (Sonarr, Radarr, Prowlarr, Jellyfin, qBittorrent, Argo CD) answer `http://` with 301 to https and `https://` still answers (the 302s are the apps' own login redirects), the certificate verifies, a POST over http and an unknown host name are redirected too. Not tested: a browser session, a Jellyfin client app, Sonarr talking to qBittorrent through the Gateway (they use service names)
+- Things to know: a route change takes about a minute to reach the Gateway proxy, and when the listeners were renamed the Sonarr and Prowlarr Argo CD apps stayed on the old commit until a hard refresh (`kubectl -n argocd annotate application <app> argocd.argoproj.io/refresh=hard`), so their routes were not accepted for a few minutes. The `argocd` app has `autoSync: false`, its route needed a manual sync
