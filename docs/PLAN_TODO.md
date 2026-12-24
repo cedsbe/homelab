@@ -66,7 +66,7 @@ Tasks, in order. Do not start a phase before the previous one ran cleanly for a 
 
 - [ ] Phase 0, groundwork:
   - [ ] Notification when an automatic merge breaks something: Argo CD to Slack is done (see DONE). Still open: confirm the Actions failure mail covers a red `Lint` on `main`
-  - [ ] Test a real restore (not a dry run) on a quiet moment, and copy `~/homelab-backups/` off the laptop. The routine is in `docs/runbook-rollback.md`
+  - [ ] Copy `~/homelab-backups/` off the laptop (it holds API keys, so encrypt it first, for example with age). Back up the other media apps too (Prowlarr, qBittorrent, Jellyfin have no backup yet)
 - [ ] Phase 1 is live (rules in `renovate.json`, see DONE). Then wait a few weeks before phase 2:
   - [ ] Confirm the first automatic merge of each kind: GitHub Actions, hook tag, mise tool (first candidate: `cf` 1.4.0), tflint ruleset
   - [ ] Negative test: a PR with a red `Lint` must not be merged. A half-updated `mise.lock` (as in PR #4) is a realistic case, `Lint` should catch it
