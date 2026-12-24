@@ -75,7 +75,7 @@ Talos ingress firewall (`NetworkDefaultActionConfig` and `NetworkRuleConfig`): b
 
 ### D. Kubernetes-level policies
 
-1. **HTTP to HTTPS:** add `sectionName: https` to the app routes and one redirect route (301) on the `http` listener.
+1. **HTTP to HTTPS:** add `sectionName: https` to the app routes and one redirect route (301) on the `http` listener. Done in the repo 2026-12-23 (`kubernetes/infra/network/gateway/http-redirect.yaml`, `sectionName: https` on the five media routes and the Argo CD route), see PLAN_TODO for the test status.
 2. **PodSecurity labels in Git:** `media`, `argocd`, `cert-manager`, `gateway` with `enforce: baseline` and `warn` and `audit: restricted`. Replace the inline NFS volumes with one PV and PVC so `media` can enforce `restricted` (it refuses inline NFS volumes, PVCs are allowed).
 3. **Hardening:** `automountServiceAccountToken: false` on the media pods. Jellyfin: `runAsNonRoot`, read-only root filesystem with `emptyDir` for `/cache` and `/tmp`.
 4. **Resources:** memory limits for Argo CD, Cilium and Hubble in their Helm values, a `LimitRange` with a default memory limit and a `ResourceQuota` in `media`.
