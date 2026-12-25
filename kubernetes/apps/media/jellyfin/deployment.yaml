@@ -49,6 +49,4 @@ spec:
         - name: tmp
           emptyDir: { sizeLimit: 2Gi }
         - name: media
-          nfs:
-            server: 10.0.0.250
-            path: /volume1/media
+          persistentVolumeClaim: { claimName: media-data, readOnly: true }

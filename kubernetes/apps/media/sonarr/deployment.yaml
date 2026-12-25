@@ -45,8 +45,6 @@ spec:
         - name: config
           persistentVolumeClaim: { claimName: sonarr-config }
         - name: data
-          nfs:
-            server: 10.0.0.250
-            path: /volume1/media
+          persistentVolumeClaim: { claimName: media-data }
         - name: tmp
           emptyDir: {}
