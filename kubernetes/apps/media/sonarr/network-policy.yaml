@@ -1,0 +1,55 @@
+# Network policy for sonarr (docs/policies.md section A). A policy that selects a pod makes
+# every direction it lists default-deny, so only what is written here is allowed.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: sonarr
+spec:
+  endpointSelector:
+    matchLabels: { app: sonarr }
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "8989", protocol: TCP }
+    - fromEndpoints:
+        - matchLabels: { app: prowlarr }
+      toPorts:
+        - ports:
+            - { port: "8989", protocol: TCP }
+    - fromEndpoints:
+        - matchLabels: { app: configarr }
+      toPorts:
+        - ports:
+            - { port: "8989", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app: qbittorrent }
+      toPorts:
+        - ports:
+            - { port: "8080", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app: prowlarr }
+      toPorts:
+        - ports:
+            - { port: "9696", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app: jellyfin }
+      toPorts:
+        - ports:
+            - { port: "8096", protocol: TCP }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      toPorts:
+        - ports:
+            - { port: "80", protocol: TCP }
+            - { port: "443", protocol: TCP }
