@@ -135,3 +135,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Audit first: per-pod `PolicyAuditMode` (no Cilium chart change), every UI through the Gateway, app to app calls, a Configarr run, internet calls and BitTorrent traffic gave no unexpected audited flow, only the deliberate controls.
 - Enforced one pod at a time by restarting the pods (Prowlarr, Radarr, Sonarr, Jellyfin, qBittorrent). Checked on each: allowed calls answer, Gateway answers, `10.0.0.250` and `10.0.0.1` time out, unlisted app to app calls time out. qBittorrent is `connected` with 60 DHT nodes and receives peers on 6881. Dropped flows after enforcement: only the deliberate control.
 - Not checked by a real use: video playback, the Prowlarr indexer sync button and the "Test" button in Sonarr and Radarr (the underlying connections were tested with `curl`). A restarted or new pod starts enforced, so a Configarr run at 04:30 is the first unattended test.
+
+## Hubble UI through the Gateway (2026-12-25)
+
+- `HTTPRoute` `hubble` in `kube-system` on the internal Gateway (`lan-tls`), `https://hubble.k8s.ghiot.ca`, backend Service `hubble-ui` port 80 (PR #60, folder `kubernetes/infra/network/hubble-route/`, its own app because the Cilium chart has no HTTPRoute option and Cilium is manual sync). Written by the owner, reviewed here.
+- Checked: Argo CD app Synced and Healthy, route Accepted, HTTPS 200 with a valid certificate, HTTP redirects with a 301. Not checked in a browser: that the UI shows flows.
+- Like the other UIs it has no login, anyone on the LAN can see all flows. A new `app.yaml` folder can take up to 3 minutes to appear in Argo CD (the ApplicationSet polls Git).
