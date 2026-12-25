@@ -1,0 +1,22 @@
+# The Synology media share as a PersistentVolume. Sonarr, Radarr, qBittorrent and Jellyfin all
+# mount it at /data through the one PVC media-data, so hardlinks and atomic moves keep working.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-nfs
+spec:
+  capacity:
+    storage: 1Ti # nominal for NFS, nothing enforces it
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain # never let Kubernetes delete the share
+  storageClassName: "" # static volume, no provisioner
+  claimRef:
+    namespace: media
+    name: media-data
+  mountOptions: # the options the inline volumes got, written down
+    - nfsvers=3
+    - hard
+    - nolock
+  nfs:
+    server: 10.0.0.250
+    path: /volume1/media
