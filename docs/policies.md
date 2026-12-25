@@ -43,11 +43,12 @@ Default deny in both directions, then allow only this:
 | App | Ingress | Egress |
 |---|---|---|
 | all | | DNS to `kube-dns` (53 UDP and TCP) |
-| Jellyfin | Gateway to 8096 | HTTPS to the internet (metadata) |
+| Jellyfin | Gateway to 8096, Sonarr and Radarr to 8096 | HTTPS to the internet (metadata) |
 | qBittorrent | Gateway to 8080, Sonarr and Radarr to 8080, the world to 6881 TCP and UDP | any port to the internet, **not** to private ranges |
 | Prowlarr | Gateway to 9696, Sonarr and Radarr to 9696 | HTTP and HTTPS to the internet, Sonarr 8989, Radarr 7878 |
-| Sonarr | Gateway to 8989, Prowlarr to 8989 | qBittorrent 8080, Prowlarr 9696, Jellyfin 8096, HTTP and HTTPS to the internet |
-| Radarr | Gateway to 7878, Prowlarr to 7878 | qBittorrent 8080, Prowlarr 9696, Jellyfin 8096, HTTP and HTTPS to the internet |
+| Sonarr | Gateway to 8989, Prowlarr to 8989, Configarr to 8989 | qBittorrent 8080, Prowlarr 9696, Jellyfin 8096, HTTP and HTTPS to the internet |
+| Radarr | Gateway to 7878, Prowlarr to 7878, Configarr to 7878 | qBittorrent 8080, Prowlarr 9696, Jellyfin 8096, HTTP and HTTPS to the internet |
+| Configarr (CronJob, pod label `app=configarr`) | nothing | Sonarr 8989, Radarr 7878, HTTPS to the internet |
 
 Notes:
 
@@ -55,7 +56,9 @@ Notes:
 - **"The internet" must exclude the LAN.** `world` includes `10.0.0.x`. Use `toCIDRSet` with `0.0.0.0/0` and an `except` list for `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`. That also blocks the NAS and the router.
 - **Probes** from the kubelet are allowed by Cilium by default.
 
-Rollout without breaking the apps: Hubble is already on, so apply the policies in audit mode first, watch `hubble observe -n media` for would-be drops, fix, then enforce. Check the exact audit-mode command in the Cilium 1.20 docs.
+Rollout without breaking the apps: Hubble is already on, so apply the policies in audit mode first, watch `hubble observe -n media` for would-be drops, fix, then enforce. Audit mode is set per pod, without touching the Cilium chart: `cilium-dbg endpoint config <id> PolicyAuditMode=enable` in the agent pod, set before the policy is applied. The setting belongs to the pod's endpoint, so a restarted or new pod (for example each Configarr run) starts enforced. Hubble then marks would-be denials `AUDITED`, stream them with `hubble observe --verdict AUDIT --follow`. Policies applied by hand must go in the right namespace (`kubectl -n media apply`), and Argo CD does not prune them while they are not in Git.
+
+Audit run on 2026-12-25: every UI through the Gateway, all app to app calls, Configarr, Jellyfin and Prowlarr internet calls and the BitTorrent traffic produced no audited flow. Only the deliberate controls (Sonarr to the NAS, Jellyfin to Radarr) were audited.
 
 After enforcing, check: every UI through the Gateway, the "Test" button for qBittorrent in Sonarr and Radarr, indexer sync from Prowlarr, metadata refresh in Jellyfin, qBittorrent still `connected`, and that `curl 10.0.0.1` and `curl 10.0.0.250` from a media pod time out.
 

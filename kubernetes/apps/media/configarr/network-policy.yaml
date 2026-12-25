@@ -1,0 +1,36 @@
+# Network policy for configarr (docs/policies.md section A). The CronJob pod is labelled app=configarr.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: configarr
+spec:
+  endpointSelector:
+    matchLabels: { app: configarr }
+  # Nothing connects to Configarr: an empty rule denies all ingress (a missing section would allow it).
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app: sonarr }
+      toPorts:
+        - ports:
+            - { port: "8989", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app: radarr }
+      toPorts:
+        - ports:
+            - { port: "7878", protocol: TCP }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

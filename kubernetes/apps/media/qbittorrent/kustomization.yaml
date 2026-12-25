@@ -6,3 +6,4 @@ resources:
   - service.yaml
   - peer-service.yaml
   - http-route.yaml
+  - network-policy.yaml
