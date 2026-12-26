@@ -2,7 +2,7 @@ version: "3"
 
 vars:
   # Keep in step with talosctl in mise.lock
-  TALOS_VERSION: v1.14.8
+  TALOS_VERSION: v1.14.9
   TALOS_ISO: talos/out/talos-{{.TALOS_VERSION}}-metal-amd64.iso
 
 tasks:
