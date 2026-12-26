@@ -31,7 +31,7 @@ Review, findings and proposals are in [policies.md](policies.md) (survey of 2026
 
 Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 
-- [ ] Test one movie end to end in Radarr (search, download, import, Jellyfin refresh). Sonarr is tested end to end.
+- [ ] Test one movie end to end in Radarr (search, download, import, Jellyfin refresh). Sonarr is tested end to end. Jellyfin playback is tested (2026-12-25). Waiting for a movie to download, that also gives the first real import and hardlink after the NFS change and the network policies.
 - [ ] Confirm the TorrentLeech seed rule, and maybe add a seed time backstop (the ratio of 2 is set in Prowlarr and qBittorrent, not in Git)
 - [ ] Confirm the TV size caps (assumed 15, 20 and 30 MB/min for WEB-1080p, 10, 12 and 20 for WEB-720p)
 - [ ] Confirm that an incoming peer connection reaches qBittorrent from the internet on port 6881 (the forward on the UDR7 exists, the Service answers on the LAN)

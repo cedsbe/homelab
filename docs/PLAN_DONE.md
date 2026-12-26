@@ -145,5 +145,5 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 ## NFS through a PV and PVC, media on restricted (2026-12-25)
 
 - PersistentVolume `media-nfs` (the Synology share, `10.0.0.250:/volume1/media`, RWX, `Retain`, mount options `nfsvers=3`, `hard`, `nolock` as on the old inline mounts) and PVC `media-data`, in the app `kubernetes/infra/storage/media-nfs/` (PR #62). Sonarr, Radarr, qBittorrent and Jellyfin mount the claim at `/data` (Jellyfin read-only).
-- Checked after the sync: all four see the same folders, `vers=3,hard,nolock`, a write and a hardlink on the share work (same inode), Jellyfin refuses writes, qBittorrent is `connected`, the UIs answer. Not checked: a real import after the move, a node reboot.
+- Checked after the sync: all four see the same folders, `vers=3,hard,nolock`, a write and a hardlink on the share work (same inode), Jellyfin refuses writes, qBittorrent is `connected`, the UIs answer. The owner played a movie in Jellyfin after the move and the network policies (2026-12-25), so playback through both works. Not checked: a real import after the move, a node reboot.
 - `media` now has `pod-security.kubernetes.io/enforce: restricted` (server dry-run of the label gave no warning for the running pods). `argocd`, `cert-manager` and `gateway` stay on `baseline` for now.
