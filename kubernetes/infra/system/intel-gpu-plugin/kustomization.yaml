@@ -6,3 +6,4 @@ namespace: intel-gpu-plugin
 resources:
   - namespace.yaml
   - https://github.com/intel/intel-device-plugins-for-kubernetes//deployments/gpu_plugin/base?ref=v0.37.3
+  - network-policy.yaml

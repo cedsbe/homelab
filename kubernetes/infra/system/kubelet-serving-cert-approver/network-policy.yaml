@@ -1,0 +1,17 @@
+# Network policy for the kubelet serving cert approver (docs/policies.md section B). It only calls
+# the Kubernetes API server (CSRs), by IP, so no DNS rule. Nothing connects to it, kubelet probes
+# are allowed by Cilium.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kubelet-serving-cert-approver
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: kubelet-serving-cert-approver }
+  ingress:
+    - {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
