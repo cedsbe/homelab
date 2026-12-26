@@ -28,7 +28,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: configarr
-              image: ghcr.io/raydak-labs/configarr:1.43.1@sha256:748646823aa279fc2f8575917675670c96f896eb300569e7796471ad32856c48
+              image: ghcr.io/raydak-labs/configarr:1.44.3@sha256:81d7604f0114a662ab9a5184b76812d22ce421c537abb47b3966f9c2a0f0b96f
               env:
                 - name: TZ
                   value: America/Toronto
