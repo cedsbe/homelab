@@ -1,8 +1,10 @@
-# PodSecurity labels in Git. enforce: baseline blocks privileged pods, hostPath, host networking.
-# media enforces restricted (since 2026-12-25, its NFS volumes are a PVC). The others stay on
-# baseline. warn and audit: restricted show what would break if we enforced restricted later
-# (kubectl prints a warning on apply, the API server audit log records it). The `-version` labels are left out on
-# purpose: they default to latest, so the checks follow the Kubernetes version.
+# PodSecurity labels in Git. All four namespaces enforce restricted: media since 2026-12-25 (its NFS
+# volumes are a PVC), argocd, cert-manager and gateway since 2026-12-26. Before each flip, a server
+# dry-run of the label gave no warning for the running pods, and every pod template of the Argo CD
+# and cert-manager charts (hook jobs included) was admitted by a throwaway restricted namespace.
+# warn and audit repeat restricted, so a later lower enforce level would still show what breaks
+# (kubectl prints a warning on apply, the API server audit log records it). The `-version` labels
+# are left out on purpose: they default to latest, so the checks follow the Kubernetes version.
 # Prune=false and Delete=false: removing an entry from this file must never delete the namespace
 # and everything in it. Namespaces that need more (openebs, intel-gpu-plugin, kube-system) keep
 # their own labels or the Talos defaults, they are not listed here.
@@ -26,7 +28,7 @@ metadata:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
   labels:
     name: argocd
-    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
 ---
@@ -37,7 +39,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
   labels:
-    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
 ---
@@ -48,6 +50,6 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
   labels:
-    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
