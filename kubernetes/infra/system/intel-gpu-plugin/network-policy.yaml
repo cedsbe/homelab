@@ -1,0 +1,13 @@
+# Network policy for the Intel GPU plugin (docs/policies.md section B). It only talks to the kubelet
+# over a hostPath socket, so both directions are empty rules: deny all (a missing section would allow it).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: intel-gpu-plugin
+spec:
+  endpointSelector:
+    matchLabels: { app: intel-gpu-plugin }
+  ingress:
+    - {}
+  egress:
+    - {}
