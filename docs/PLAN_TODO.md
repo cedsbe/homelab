@@ -6,19 +6,17 @@ Status on 2026-12-23: one node (`m70q`, Talos v1.14.8, Kubernetes v1.37.1), all 
 
 ## Next up
 
-1. Security quick wins and `media` network policies (section 1).
-2. Test one movie end to end in Radarr, then the other media checks (section 2).
-3. Tailscale subnet router (section 3).
-4. Talos and Kubernetes upgrade, PRs #20 and #19 (section 4).
+1. Test one movie end to end in Radarr, then the other media checks (section 2).
+2. Network policies for `argocd`, `cert-manager` and `gateway`, then the rest (section 1).
+3. Talos and Kubernetes upgrade, PRs #20 and #19, after Talos 1.15.1 is out (section 4).
 
 ## 1. Network and cluster policies
 
 Review, findings and proposals are in [policies.md](policies.md) (survey of 2026-12-18, nothing implemented or tested yet). Order:
 
 - [ ] Quick wins:
-  - [ ] PodSecurity labels in Git: written in `kubernetes/infra/system/namespaces/`, not synced yet. After the sync check the labels with `kubectl get ns --show-labels` and that a privileged pod is refused in `media` (`kubectl -n media run t --image=busybox --privileged --dry-run=server`). Later: `enforce: restricted` for `argocd`, `cert-manager` and `gateway` (they already comply), and for `media` once the NFS volumes are PVCs and Jellyfin runs non-root
-  - [ ] Memory limits for Argo CD, Cilium and Hubble, a `LimitRange` and a `ResourceQuota` in `media` (finding 5): the Argo CD limits, the `LimitRange` and the quota are live (2026-12-23, checked on the running pods, media uses 1536Mi of 4Gi requests and 7680Mi of 12Gi limits). Still to do: sync Cilium by hand (the agent restarts, do it when nothing important is running, `argocd app sync cilium --core --server-side`), then `kubectl top` after a week to adjust both. Not covered: the Hubble certificate generation job (the chart has no key for it, it runs for seconds)
-- [ ] NFS through a PV and PVC so `media` can enforce PodSecurity `restricted`
+  - [ ] PodSecurity `enforce: restricted` for `argocd`, `cert-manager` and `gateway` (they already comply, check with a server dry-run of the label first). `media` is on `restricted` since 2026-12-25
+  - [ ] Memory limits: all live (2026-12-23). Still to do: `kubectl top` after a week (around 2026-12-30) to adjust the limits of Argo CD, Cilium, Hubble and the media quota. Not covered: the Hubble certificate generation job (the chart has no key for it, it runs for seconds)
 - [ ] Network policies for the other namespaces (`kube-system` last)
 - [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md: `pod-baseline` and `homelab-conventions` are live on `Warn` and `Audit` (see DONE), `task test:pod-policy` passes. Still to do:
   - [ ] Fix what the real workloads trigger: the Argo CD components have no memory limit (the memory limits quick win, in a PR). Then move `homelab-conventions` to `Deny`
@@ -33,7 +31,7 @@ Review, findings and proposals are in [policies.md](policies.md) (survey of 2026
 
 Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 
-- [ ] Test one movie end to end in Radarr (search, download, import, Jellyfin refresh). Sonarr is tested end to end.
+- [ ] Test one movie end to end in Radarr (search, download, import, Jellyfin refresh). Sonarr is tested end to end. Jellyfin playback is tested (2026-12-25). Waiting for a movie to download, that also gives the first real import and hardlink after the NFS change and the network policies.
 - [ ] Confirm the TorrentLeech seed rule, and maybe add a seed time backstop (the ratio of 2 is set in Prowlarr and qBittorrent, not in Git)
 - [ ] Confirm the TV size caps (assumed 15, 20 and 30 MB/min for WEB-1080p, 10, 12 and 20 for WEB-720p)
 - [ ] Confirm that an incoming peer connection reaches qBittorrent from the internet on port 6881 (the forward on the UDR7 exists, the Service answers on the LAN)
@@ -42,14 +40,13 @@ Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 
 ## 3. Remote access and DNS
 
-- [ ] Tailscale subnet router advertising only the Gateway /32. Needs a Tailscale key, which `.gitleaks.toml` already scans for
 - [ ] Optional: DNSSEC for `ghiot.be`, `ghiot.ca`, `ghiot.net` and `hlbear.xyz` (Cloudflare signs, then the DS record goes to each registrar, OVH for `ghiot.be`)
 
 ## 4. Updates
 
 Renovate opens the PRs. Only the phase 1 allowlist (see below and `renovate.json`) auto-merges, everything else is merged by hand.
 
-- [ ] Talos and Kubernetes: PR #20 (Talos 1.15.0, touches `topf.yaml`, `Taskfile.yml`, `.mise.toml` and `mise.lock`) and PR #19 (Kubernetes 1.38.0, `topf.yaml`). Both are minor jumps from 1.14.8 and 1.37.1. Check which Kubernetes versions Talos 1.15 supports, read the release notes, then upgrade by hand with `task talos:upgrade` (it takes an etcd snapshot first). Merge the PRs only when the node runs the new version, `talosctl` stays in step with the node
+- [ ] Talos and Kubernetes (decision 2026-12-25: wait for Talos 1.15.1, then Talos first and Kubernetes after, bump topf to 0.7.0 before, take backups first): PR #20 (Talos 1.15.0, touches `topf.yaml`, `Taskfile.yml`, `.mise.toml` and `mise.lock`) and PR #19 (Kubernetes 1.38.0, `topf.yaml`). Both are minor jumps from 1.14.8 and 1.37.1. Check which Kubernetes versions Talos 1.15 supports, read the release notes, then upgrade by hand with `task talos:upgrade` (it takes an etcd snapshot first). Merge the PRs only when the node runs the new version, `talosctl` stays in step with the node
 
 ### Renovate auto-merge, from low risk to high risk
 
@@ -117,4 +114,4 @@ Goal: a PR comment that summarizes what changed (release notes, breaking changes
 
 ## 8. Ideas for later
 
-Kargo, Argo Rollouts, Tetragon, Crossplane, OpenTelemetry, Pocket ID SSO for Argo CD, Kyverno, vCluster, KEDA, a Go operator, Immich, Paperless-ngx, Homepage, Gatus.
+Tailscale subnet router advertising only the Gateway /32 (dropped for now by the owner on 2026-12-25, needs a Tailscale key), Kargo, Argo Rollouts, Tetragon, Crossplane, OpenTelemetry, Pocket ID SSO for Argo CD, Kyverno, vCluster, KEDA, a Go operator, Immich, Paperless-ngx, Homepage, Gatus.

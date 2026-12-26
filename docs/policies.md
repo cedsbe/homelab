@@ -91,7 +91,7 @@ Talos ingress firewall (`NetworkDefaultActionConfig` and `NetworkRuleConfig`): b
 
 1. Quick wins: HTTP redirect, no ServiceAccount token on media pods, PodSecurity labels in `warn` mode, memory limits, `LimitRange`.
 2. `media` network policies: audit mode, then enforce.
-3. NFS through PV and PVC, `media` on `restricted`.
+3. NFS through PV and PVC, `media` on `restricted` (done 2026-12-25).
 4. Network policies for the other namespaces.
 5. Admission policies in warn mode, then deny.
 6. Argo CD projects.

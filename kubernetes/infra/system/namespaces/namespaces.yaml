@@ -1,6 +1,7 @@
 # PodSecurity labels in Git. enforce: baseline blocks privileged pods, hostPath, host networking.
-# warn and audit: restricted show what would break if we enforced restricted later (kubectl prints a
-# warning on apply, the API server audit log records it). The `-version` labels are left out on
+# media enforces restricted (since 2026-12-25, its NFS volumes are a PVC). The others stay on
+# baseline. warn and audit: restricted show what would break if we enforced restricted later
+# (kubectl prints a warning on apply, the API server audit log records it). The `-version` labels are left out on
 # purpose: they default to latest, so the checks follow the Kubernetes version.
 # Prune=false and Delete=false: removing an entry from this file must never delete the namespace
 # and everything in it. Namespaces that need more (openebs, intel-gpu-plugin, kube-system) keep
@@ -13,7 +14,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
   labels:
-    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
 ---
