@@ -153,3 +153,10 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - `enforce: restricted` in `kubernetes/infra/system/namespaces/` for the three namespaces, so all four namespaces of the repo enforce `restricted`.
 - Checked before: a server dry-run of the label gave no warning for the 10 running pods, and the pod templates of the rendered Argo CD and cert-manager charts (11 workloads, among them the Argo CD Redis init hook job) were admitted in a throwaway namespace with `enforce: restricted` (deleted afterwards). `gateway` has no pods of its own (the Gateway data plane runs in `kube-system`).
 - Not checked: a real Argo CD or cert-manager upgrade with new pods (the first one will show it), and a cert-manager install-time hook job (none was rendered).
+
+## Network policies for intel-gpu-plugin, openebs and the cert approver (2026-12-26)
+
+- `CiliumNetworkPolicy` in each app folder (PR #65): the GPU plugin denies everything, the OpenEBS provisioner and the kubelet serving cert approver only call the Kubernetes API server on 6443 (the Cilium entity for the API server), no ingress. The OpenEBS one is a Helm template in the wrapper chart.
+- Audit first (per-pod `PolicyAuditMode`), pods recreated with audit set right after start so their startup connections were judged: no audited flow. The approver's source (`v0.12.1`) has no DNS lookup, so no DNS rule.
+- Tested under audit and again under enforcement: OpenEBS provisions a volume and deletes it (a temporary StorageClass with reclaim `Delete`, the PV and the host folder are removed by the cleanup pod, nothing left); the approver approves and issues a kubelet serving CSR created as `system:node:m70q` (deleted afterwards, key discarded); the GPU plugin restarted under deny all and the node still advertises `gpu.intel.com/i915` = 1, Jellyfin still encodes with VA-API. No dropped flow.
+- Not checked: a GPU pod that starts while the plugin is restarting.
