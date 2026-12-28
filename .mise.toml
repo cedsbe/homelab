@@ -20,7 +20,7 @@ terraform = "1.17.3"
 tflint = "0.66.0"
 trivy = "0.77.0"
 uv = "0.14.0"
-"github:postfinance/topf" = "0.6.2"
+"github:postfinance/topf" = "v0.7.0"
 
 [env]
 SOPS_AGE_KEY_FILE = "{{config_root}}/.age/keys.txt"
