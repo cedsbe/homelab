@@ -6,7 +6,7 @@ clusterEndpoint: https://10.0.0.128:6443
 
 # Keep talosVersion in step with TALOS_VERSION in Taskfile.yml and talosctl in mise.lock
 talosVersion: 1.14.8
-kubernetesVersion: 1.37.1
+kubernetesVersion: 1.38.0
 schematicId: "@schematic.yaml"
 
 # SOPS-encrypted, matches the rule in .sops.yaml
