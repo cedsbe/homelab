@@ -39,10 +39,20 @@ jobs:
         with:
           path: |
             ~/.cache/prek
-            ~/.cache/kubeconform
             ~/.cache/trivy
           key: lint-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
           restore-keys: lint-${{ runner.os }}-
+
+      # The schemas that kubeconform downloads are a small cache with its own key per run, saved
+      # even when the hooks fail. A run that dies on a failed download keeps what it did fetch, so the
+      # next run (or a re-run) starts with more. The big cache above is saved only on success.
+      - name: Restore the kubeconform schemas
+        id: schemas
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kubeconform
+          key: kubeconform-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kubeconform-${{ runner.os }}-
 
       - name: Secrets in the whole git history
         run: task secrets:history
@@ -52,6 +62,13 @@ jobs:
         env:
           # Read only token, avoids the GitHub rate limit when tflint downloads its rulesets
           GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Save the kubeconform schemas
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kubeconform
+          key: ${{ steps.schemas.outputs.cache-primary-key }}
 
       - name: Workflow security audit with online checks
         run: mise exec -- prek run zizmor --all-files
