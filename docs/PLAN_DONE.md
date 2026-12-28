@@ -160,3 +160,11 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Audit first (per-pod `PolicyAuditMode`), pods recreated with audit set right after start so their startup connections were judged: no audited flow. The approver's source (`v0.12.1`) has no DNS lookup, so no DNS rule.
 - Tested under audit and again under enforcement: OpenEBS provisions a volume and deletes it (a temporary StorageClass with reclaim `Delete`, the PV and the host folder are removed by the cleanup pod, nothing left); the approver approves and issues a kubelet serving CSR created as `system:node:m70q` (deleted afterwards, key discarded); the GPU plugin restarted under deny all and the node still advertises `gpu.intel.com/i915` = 1, Jellyfin still encodes with VA-API. No dropped flow.
 - Not checked: a GPU pod that starts while the plugin is restarting.
+
+## Network policies for cert-manager (2026-12-28)
+
+- Three `CiliumNetworkPolicy` objects in the wrapper chart (`templates/network-policy.yaml`, PR #72): controller (API server, DNS, internet on 443 and on 53 for the DNS-01 self check, no ingress), webhook (the API server on 10250 in, the API server out), cainjector (the API server only).
+- Audit first (per-pod audit mode, pods recreated with audit set at once): no audited flow, the controller reached Cloudflare's nameservers on 53 and the Cloudflare and Let's Encrypt APIs on 443.
+- A DNS-01 issuance stalled for days of testing ("DNS record not yet propagated"), with and without the policies. Cause: DNS filtering on the server network answered port 53 itself, cached the first empty answer (negative cache of about 30 minutes) and hid the TXT record. Found by querying an address with no DNS server (it answered), and by a SOA TTL that counted down. Fixed by removing the filter from the server network, see the DNS note in `docs/policies.md`.
+- Enforced by recreating the three pods without audit mode (`policy-enabled: both`). A staging certificate (a throwaway name on Let's Encrypt staging, deleted afterwards) was issued in about 80 seconds under enforcement, no dropped flow, and the Certificate passed through the webhook.
+- Not checked: the production wildcard renewal (due 2027-02-14, a staging issuance is the proxy), and the Argo CD upgrade path of the policy template.

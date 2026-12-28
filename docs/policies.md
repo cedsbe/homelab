@@ -67,7 +67,7 @@ After enforcing, check: every UI through the Gateway, the "Test" button for qBit
 | Namespace | Needs |
 |---|---|
 | `intel-gpu-plugin` | nothing: deny all, it only uses hostPath sockets. Done 2026-12-26 |
-| `cert-manager` | One policy per component (controller, webhook, cainjector): API server, DNS, HTTPS to Let's Encrypt and the Cloudflare API, port 53 to the internet for the DNS-01 self check; the webhook receives from the API server on 10250. Audited 2026-12-28, see the DNS note below |
+| `cert-manager` | One policy per component (controller, webhook, cainjector): API server, DNS, HTTPS to Let's Encrypt and the Cloudflare API, port 53 to the internet for the DNS-01 self check; the webhook receives from the API server on 10250. Audited 2026-12-28, enforced the same day, see the DNS note below |
 | `openebs`, `kubelet-serving-cert-approver` | API server only (no DNS: both reach it by IP, the audit showed no lookup, the approver source has none). Done 2026-12-26 |
 | `argocd` | review what the chart's 6 policies allow, especially egress to GitHub |
 | `kube-system` (Sealed Secrets, Metrics Server) | leave for last: Cilium and CoreDNS live there, a mistake cuts the cluster. Moving the two apps to their own namespaces would also put them under PodSecurity, `kube-system` is exempt |
