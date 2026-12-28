@@ -1,0 +1,74 @@
+# Network policies for cert-manager (docs/policies.md section B), one per component. Ingress and
+# egress are both default deny once a policy selects a pod. Kubelet probes are allowed by Cilium.
+#
+# controller: API server, DNS, and the internet (Let's Encrypt and the Cloudflare API on 443). Port 53
+# to the internet is the DNS-01 self check, cert-manager asks the domain's authoritative nameservers
+# directly before it tells Let's Encrypt to validate.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cert-manager-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: cert-manager }
+  ingress:
+    - {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+---
+# webhook: the API server calls it on 10250 (the Service port 443 maps there), it calls the API server.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cert-manager-webhook
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: webhook }
+  ingress:
+    - fromEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "10250", protocol: TCP }
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
+---
+# cainjector: only the API server (it patches the CA bundle into webhook configurations).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cert-manager-cainjector
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: cainjector }
+  ingress:
+    - {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
