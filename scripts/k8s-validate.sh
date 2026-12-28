@@ -28,12 +28,47 @@ kubeconform_args=(
 )
 
 failed=0
+max_attempts=3
+
+rendered=$(mktemp)
+trap 'rm -f "${rendered}"' EXIT
+
+# The schemas come from raw.githubusercontent.com, which now and then fails or throttles a CI runner:
+# kubeconform then stops with "failed downloading schema". Only those runs are retried (the schemas
+# fetched meanwhile stay in the cache, so the next attempt asks for less). A real validation error is
+# never retried. A failure sets the global "failed" (the script goes on with the other apps).
+# Usage: kubeconform_retry <file to feed as stdin> <kubeconform arguments...>
+kubeconform_retry() {
+  local input=${1}
+  shift
+  local attempt output status
+  for ((attempt = 1; attempt <= max_attempts; attempt++)); do
+    status=0
+    output=$(kubeconform "${kubeconform_args[@]}" "${@}" <"${input}" 2>&1) || status=${?}
+    printf '%s\n' "${output}"
+    if ((status == 0)) || ! grep -q 'failed downloading schema' <<<"${output}"; then
+      ((status == 0)) || failed=1
+      return 0
+    fi
+    if ((attempt < max_attempts)); then
+      echo "schema download failed, retrying (attempt $((attempt + 1)) of ${max_attempts})" >&2
+      sleep $((attempt * 5))
+    fi
+  done
+  failed=1
+}
 
 check() {
   local name=${1}
   shift
   echo "== ${name}"
-  "${@}" | kubeconform "${kubeconform_args[@]}" - || failed=1
+  # Render once, so a retry validates the same text without rendering again
+  if "${@}" >"${rendered}"; then
+    kubeconform_retry "${rendered}" -
+  else
+    echo "ERROR: rendering ${name} failed" >&2
+    failed=1
+  fi
 }
 
 for dir in kubernetes/infra/*/* kubernetes/apps/*/*; do
@@ -61,6 +96,6 @@ for dir in kubernetes/infra/*/* kubernetes/apps/*/*; do
 done
 
 echo "== kubernetes/argocd"
-kubeconform "${kubeconform_args[@]}" kubernetes/argocd/root-app.yaml kubernetes/argocd/sets/applications.yaml || failed=1
+kubeconform_retry /dev/null kubernetes/argocd/root-app.yaml kubernetes/argocd/sets/applications.yaml
 
 exit "${failed}"

@@ -168,3 +168,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - A DNS-01 issuance stalled for days of testing ("DNS record not yet propagated"), with and without the policies. Cause: DNS filtering on the server network answered port 53 itself, cached the first empty answer (negative cache of about 30 minutes) and hid the TXT record. Found by querying an address with no DNS server (it answered), and by a SOA TTL that counted down. Fixed by removing the filter from the server network, see the DNS note in `docs/policies.md`.
 - Enforced by recreating the three pods without audit mode (`policy-enabled: both`). A staging certificate (a throwaway name on Let's Encrypt staging, deleted afterwards) was issued in about 80 seconds under enforcement, no dropped flow, and the Certificate passed through the webhook.
 - Not checked: the production wildcard renewal (due 2027-02-14, a staging issuance is the proxy), and the Argo CD upgrade path of the policy template.
+
+## CI: schema download retries (2026-12-28)
+
+- `scripts/k8s-validate.sh` renders each app once and runs kubeconform up to 3 times when the output says `failed downloading schema` (raw.githubusercontent.com sometimes fails or throttles a runner: it hit PR #68 and PR #73, 9 schemas in one run). A real validation error is never retried. Tested with a fake kubeconform (flake, real error, permanent failure) and on the real apps (all valid, same counts, exit 0; a deliberately broken manifest still exits 201).
+- `.github/workflows/lint.yml`: the kubeconform schemas moved out of the big cache into their own small cache (restore at the start, `actions/cache/save` with `if: always()` after the hooks, a key per run), so a run that dies on a failed download keeps the schemas it did fetch.
+- Not checked in CI yet: the first runs on the new cache keys. If the flake keeps coming back, the next step is to vendor the few CRD schemas into the repo.
