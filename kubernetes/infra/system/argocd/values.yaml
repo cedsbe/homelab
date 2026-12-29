@@ -23,9 +23,7 @@ argo-cd:
     resources:
       limits: { memory: 64Mi } # a short Job that runs at install and upgrade
   dex:
-    resources:
-      requests: { memory: 32Mi }
-      limits: { memory: 128Mi } # observed 19Mi
+    enabled: false # no SSO is configured (no dex.config), the pod only idled. Enable it with a policy when needed.
   redis:
     resources:
       requests: { memory: 32Mi }

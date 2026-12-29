@@ -1,0 +1,233 @@
+# Network policies for Argo CD (docs/policies.md section B), one per component. Ingress and egress are
+# both default deny once a policy selects a pod. Kubelet probes are allowed by Cilium. They add to
+# the six plain NetworkPolicy objects of the chart (ingress only, policies are additive).
+#
+# Traffic seen with Hubble on 2026-12-28 (docs/policies.md): the controller, the ApplicationSet
+# controller, the server and the notifications controller call the API server and the repo-server
+# (8081), the controller, the repo-server and the server use Redis (6379), the repo-server fetches
+# GitHub and the Helm repositories over HTTPS, everything resolves names through CoreDNS.
+#
+# An empty rule (`- {}`) means "nothing allowed" in that direction. A pod that is not selected by any
+# policy keeps allowing everything. Dex is disabled in values.yaml, so it has no policy.
+#
+# To remove a policy in an emergency (Argo CD cannot sync): kubectl -n argocd delete cnp <name>
+#
+# controller: API server, repo-server, Redis, DNS. It serves no traffic (metrics are not scraped).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-application-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: argocd-application-controller }
+  ingress:
+    - {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-repo-server }
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-redis }
+      toPorts:
+        - ports:
+            - { port: "6379", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+---
+# ApplicationSet controller: API server, repo-server, DNS. Its webhook port (7000) is not used.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-applicationset-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: argocd-applicationset-controller }
+  ingress:
+    - {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-repo-server }
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+---
+# repo-server: called by the controller, the ApplicationSet controller, the server and the
+# notifications controller on 8081. It reaches Redis, DNS, and the internet on 443 only (GitHub and
+# the Helm repositories), never the LAN.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-repo-server
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: argocd-repo-server }
+  ingress:
+    - fromEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-application-controller }
+        - matchLabels: { app.kubernetes.io/name: argocd-applicationset-controller }
+        - matchLabels: { app.kubernetes.io/name: argocd-server }
+        - matchLabels: { app.kubernetes.io/name: argocd-notifications-controller }
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-redis }
+      toPorts:
+        - ports:
+            - { port: "6379", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
+---
+# Redis: used by the controller, the repo-server and the server. It calls nothing.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-redis
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: argocd-redis }
+  ingress:
+    - fromEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-application-controller }
+        - matchLabels: { app.kubernetes.io/name: argocd-repo-server }
+        - matchLabels: { app.kubernetes.io/name: argocd-server }
+      toPorts:
+        - ports:
+            - { port: "6379", protocol: TCP }
+  egress:
+    - {}
+---
+# Redis secret init: a Helm hook Job that runs at install and upgrade and creates the Redis password
+# Secret through the API server. Without this rule a sync of Argo CD itself would hang on the hook.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-redis-secret-init
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: argocd-redis-secret-init }
+  ingress:
+    - {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
+---
+# server: the UI and API, reached only through the Gateway (the `ingress` entity) on 8080 (the Service
+# ports 80 and 443 map there, server.insecure is true). It calls the API server, the repo-server,
+# Redis and DNS.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-server
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: argocd-server }
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "8080", protocol: TCP }
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-repo-server }
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-redis }
+      toPorts:
+        - ports:
+            - { port: "6379", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+---
+# notifications controller: API server, repo-server, DNS, and the internet on 443 (the Slack API).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-notifications-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: argocd-notifications-controller }
+  ingress:
+    - {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - { port: "6443", protocol: TCP }
+    - toEndpoints:
+        - matchLabels: { app.kubernetes.io/name: argocd-repo-server }
+      toPorts:
+        - ports:
+            - { port: "8081", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }
