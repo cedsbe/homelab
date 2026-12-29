@@ -4,7 +4,7 @@ Review of 2026-12-18. It comes from a read-only survey of the running cluster. N
 
 ## Current state
 
-- **Network policies:** none outside Argo CD (6 `NetworkPolicy` objects shipped by its chart). Every other pod can reach every pod and the whole LAN.
+- **Network policies:** section B below lists the namespaces that are done. The chart of Argo CD also ships 6 plain ingress-only `NetworkPolicy` objects, policies add up. Left: `kube-system` and the node firewall. This list is the state of 2026-12-18 and was not rewritten after each step.
 - **Cilium:** policy enforcement is on (`default` mode), Hubble is enabled, the host firewall is off.
 - **Pod security:** Talos applies PodSecurity `baseline` cluster-wide (seen when the `/dev/dri` hostPath was refused in `media`). Only three namespaces carry explicit labels: `intel-gpu-plugin` (privileged), `openebs` (privileged), `kubelet-serving-cert-approver` (restricted).
 - **Quotas:** no `ResourceQuota`, no `LimitRange`. The only admission policies are the two from the Gateway API CRDs.
@@ -69,7 +69,7 @@ After enforcing, check: every UI through the Gateway, the "Test" button for qBit
 | `intel-gpu-plugin` | nothing: deny all, it only uses hostPath sockets. Done 2026-12-26 |
 | `cert-manager` | One policy per component (controller, webhook, cainjector): API server, DNS, HTTPS to Let's Encrypt and the Cloudflare API, port 53 to the internet for the DNS-01 self check; the webhook receives from the API server on 10250. Audited 2026-12-28, enforced the same day, see the DNS note below |
 | `openebs`, `kubelet-serving-cert-approver` | API server only (no DNS: both reach it by IP, the audit showed no lookup, the approver source has none). Done 2026-12-26 |
-| `argocd` | review what the chart's 6 policies allow, especially egress to GitHub |
+| `argocd` | One policy per component (7, with the redis-secret-init hook Job): API server, repo-server 8081, Redis 6379, DNS, HTTPS to the internet for the repo-server (GitHub, Helm repositories) and the notifications controller (Slack), the Gateway to the server on 8080. Dex disabled (no SSO). Audited and enforced 2026-12-29 |
 | `kube-system` (Sealed Secrets, Metrics Server) | leave for last: Cilium and CoreDNS live there, a mistake cuts the cluster. Moving the two apps to their own namespaces would also put them under PodSecurity, `kube-system` is exempt |
 
 **DNS note (cert-manager, 2026-12-28):** DNS filtering or redirection on the server network breaks the DNS-01 self check. cert-manager asks Cloudflare's authoritative nameservers directly on port 53. A filter that answers port 53 itself (seen on 2026-12-25: a query to an address with no DNS server got an answer, and the SOA TTL counted down) caches the first empty answer, so issuance stalls with "DNS record not yet propagated" and the TXT record never shows. Test from a pod, not from a laptop on another network: `nslookup example.com 203.0.113.5` must time out. After the filter was removed from the server network a staging certificate was issued in about 80 seconds.

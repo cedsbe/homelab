@@ -7,7 +7,7 @@ Status on 2026-12-23: one node (`m70q`, Talos v1.14.8, Kubernetes v1.37.1), all 
 ## Next up
 
 1. Test one movie end to end in Radarr, then the other media checks (section 2).
-2. Network policies for `argocd`, `cert-manager` and `gateway`, then the rest (section 1).
+2. Network policies for `kube-system` (last, Cilium and CoreDNS live there), then the Talos firewall (section 1).
 3. Talos and Kubernetes upgrade, PRs #20 and #19, after Talos 1.15.1 is out (section 4).
 
 ## 1. Network and cluster policies
@@ -16,7 +16,7 @@ Review, findings and proposals are in [policies.md](policies.md) (survey of 2026
 
 - [ ] Quick wins:
   - [ ] Memory limits: all live (2026-12-23). Still to do: `kubectl top` after a week (around 2026-12-30) to adjust the limits of Argo CD, Cilium, Hubble and the media quota. Not covered: the Hubble certificate generation job (the chart has no key for it, it runs for seconds)
-- [ ] Network policies for the other namespaces: `intel-gpu-plugin`, `openebs`, `kubelet-serving-cert-approver` and `cert-manager` are done (see DONE). Still to do: `argocd` (review the chart's own policies first), `kube-system` last
+- [ ] Network policies for the other namespaces: `intel-gpu-plugin`, `openebs`, `kubelet-serving-cert-approver`, `cert-manager` and `argocd` are done (see DONE). Still to do: `kube-system` last
 - [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md: `pod-baseline` and `homelab-conventions` are live on `Warn` and `Audit` (see DONE), `task test:pod-policy` passes. Still to do:
   - [ ] Fix what the real workloads trigger: the Argo CD components have no memory limit (the memory limits quick win, in a PR). Then move `homelab-conventions` to `Deny`
   - [ ] Move `pod-baseline` to `Deny` (the namespace labels stay as the second line), after a few days without a surprise

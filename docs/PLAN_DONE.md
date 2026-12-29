@@ -169,6 +169,14 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Enforced by recreating the three pods without audit mode (`policy-enabled: both`). A staging certificate (a throwaway name on Let's Encrypt staging, deleted afterwards) was issued in about 80 seconds under enforcement, no dropped flow, and the Certificate passed through the webhook.
 - Not checked: the production wildcard renewal (due 2027-02-14, a staging issuance is the proxy), and the Argo CD upgrade path of the policy template.
 
+## Network policies for argocd (2026-12-29)
+
+- Seven `CiliumNetworkPolicy` objects in the wrapper chart (`templates/network-policy.yaml`, PR #77), one per component plus the `redis-secret-init` hook Job (without its rule a sync of Argo CD would hang on the hook). The chart's own 6 plain `NetworkPolicy` objects are ingress only, so they stay and add up. Dex is disabled (`dex.enabled: false`, no SSO configured), so it has no policy.
+- Traffic read first with Hubble and Cilium's connection table (the controller, the ApplicationSet controller, the server and the notifications controller use the API server and the repo-server on 8081, three components use Redis, only the repo-server reaches GitHub and the Helm repositories on 443).
+- Audit first (per-pod audit mode, policies applied by hand): no audited flow in steady state with UI and API calls through the Gateway and a hard refresh of all apps. Six pods recreated one at a time to judge startup, the only audit lines were connections to the old Redis pod's IP.
+- Enforced by an Argo CD sync with pruning (Dex removed, pods rolled, the init hook Job succeeded). All 22 apps Synced and Healthy, no dropped flow, UI answers 200 through the Gateway. The controller also ran enforced for several minutes before the sync with only forwarded flows.
+- Not checked: a Slack notification (only sent on events), and the next Argo CD chart upgrade (the hook Job under the policy).
+
 ## CI: schema download retries (2026-12-28)
 
 - `scripts/k8s-validate.sh` renders each app once and runs kubeconform up to 3 times when the output says `failed downloading schema` (raw.githubusercontent.com sometimes fails or throttles a runner: it hit PR #68 and PR #73, 9 schemas in one run). A real validation error is never retried. Tested with a fake kubeconform (flake, real error, permanent failure) and on the real apps (all valid, same counts, exit 0; a deliberately broken manifest still exits 201).
