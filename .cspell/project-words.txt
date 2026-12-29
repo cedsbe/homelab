@@ -112,3 +112,7 @@ xoxb
 cutover
 nfsvers
 applicationset
+hmac
+cfargotunnel
+secretkey
+sealedsecrets
