@@ -169,6 +169,12 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Enforced by recreating the three pods without audit mode (`policy-enabled: both`). A staging certificate (a throwaway name on Let's Encrypt staging, deleted afterwards) was issued in about 80 seconds under enforcement, no dropped flow, and the Certificate passed through the webhook.
 - Not checked: the production wildcard renewal (due 2027-02-14, a staging issuance is the proxy), and the Argo CD upgrade path of the policy template.
 
+## Memory limits re-check (2026-12-30)
+
+- `kubectl top` a week after the limits went live: node at 4.5 GiB of 15 GiB (30%), every container well under its limit (Argo CD controller 164Mi of 1Gi, Cilium agent 247Mi of 1Gi, Jellyfin 247Mi of 3Gi, Sonarr and Radarr about 230Mi of 1Gi each, the rest 6 to 140Mi). The `media` quota is at 7.5 GiB of 12 GiB in limits and 1.5 GiB of 4 GiB in requests, no change.
+- One real finding: the Hubble UI backend was OOM killed 4 times at its 128Mi limit (the last on 2026-12-27, while the UI streamed flows), 34Mi at rest. Limit raised to 256Mi (PR for `kubernetes/infra/network/cilium/values.yaml`, Cilium is manual sync).
+- Not a memory problem: on 2026-12-25 at 09:38 UTC `cilium-operator`, `kube-controller-manager` and `kube-scheduler` each restarted once after losing their leader election lease at the same moment (an API server stall, not seen again).
+
 ## Network policies for argocd (2026-12-29)
 
 - Seven `CiliumNetworkPolicy` objects in the wrapper chart (`templates/network-policy.yaml`, PR #77), one per component plus the `redis-secret-init` hook Job (without its rule a sync of Argo CD would hang on the hook). The chart's own 6 plain `NetworkPolicy` objects are ingress only, so they stay and add up. Dex is disabled (`dex.enabled: false`, no SSO configured), so it has no policy.
