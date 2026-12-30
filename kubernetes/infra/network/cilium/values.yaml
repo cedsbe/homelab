@@ -50,4 +50,4 @@ cilium:
       backend:
         resources:
           requests: { memory: 32Mi }
-          limits: { memory: 128Mi } # frontend and backend together use 23Mi
+          limits: { memory: 256Mi } # 34Mi at rest, OOM killed 4 times at 128Mi while the UI streamed flows (2026-12-27)
