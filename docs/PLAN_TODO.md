@@ -14,11 +14,9 @@ Status on 2026-12-23: one node (`m70q`, Talos v1.14.8, Kubernetes v1.37.1), all 
 
 Review, findings and proposals are in [policies.md](policies.md) (survey of 2026-12-18, nothing implemented or tested yet). Order:
 
-- [ ] Quick wins:
-  - [ ] Memory limits: all live and re-checked on 2026-12-30 (see DONE). Not covered: the Hubble certificate generation job (the chart has no key for it, it runs for seconds)
 - [ ] Network policies for the other namespaces: `intel-gpu-plugin`, `openebs`, `kubelet-serving-cert-approver`, `cert-manager` and `argocd` are done (see DONE). Still to do: `kube-system` last
 - [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md: `pod-baseline` and `homelab-conventions` are live on `Warn` and `Audit` (see DONE), `task test:pod-policy` passes. Still to do:
-  - [ ] Fix what the real workloads trigger: the Argo CD components have no memory limit (the memory limits quick win, in a PR). Then move `homelab-conventions` to `Deny`
+  - [ ] Move `homelab-conventions` to `Deny`: Jellyfin `runAsNonRoot` is the remaining finding (the Argo CD components have their memory limits now, see DONE)
   - [ ] Move `pod-baseline` to `Deny` (the namespace labels stay as the second line), after a few days without a surprise
   - [ ] Policies for the workload kinds (Deployment, StatefulSet, CronJob), so a bad manifest fails at `kubectl apply` or at the Argo CD sync and not later as a ReplicaSet event
 - [ ] Argo CD projects `infra` and `apps`, lock the `default` project

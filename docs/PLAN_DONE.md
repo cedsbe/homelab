@@ -172,7 +172,8 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 ## Memory limits re-check (2026-12-30)
 
 - `kubectl top` a week after the limits went live: node at 4.5 GiB of 15 GiB (30%), every container well under its limit (Argo CD controller 164Mi of 1Gi, Cilium agent 247Mi of 1Gi, Jellyfin 247Mi of 3Gi, Sonarr and Radarr about 230Mi of 1Gi each, the rest 6 to 140Mi). The `media` quota is at 7.5 GiB of 12 GiB in limits and 1.5 GiB of 4 GiB in requests, no change.
-- One real finding: the Hubble UI backend was OOM killed 4 times at its 128Mi limit (the last on 2026-12-27, while the UI streamed flows), 34Mi at rest. Limit raised to 256Mi (PR for `kubernetes/infra/network/cilium/values.yaml`, Cilium is manual sync).
+- One real finding: the Hubble UI backend was OOM killed 4 times at its 128Mi limit (the last on 2026-12-27, while the UI streamed flows), 34Mi at rest. Limit raised to 256Mi (PR #80 for `kubernetes/infra/network/cilium/values.yaml`), synced by hand on 2026-12-30: the diff was only that limit, the new pod was Ready, the Hubble UI answered 200 again after a few seconds, all 22 apps Synced and Healthy. Not checked: whether 256Mi holds while the UI streams flows.
+- Not covered: the Hubble certificate generation job (the chart has no key for it, it runs for seconds).
 - Not a memory problem: on 2026-12-25 at 09:38 UTC `cilium-operator`, `kube-controller-manager` and `kube-scheduler` each restarted once after losing their leader election lease at the same moment (an API server stall, not seen again).
 
 ## Network policies for argocd (2026-12-29)
