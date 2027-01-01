@@ -204,3 +204,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Not separately proven: a `Deny` by `pod-baseline` itself. PodSecurity `restricted` (the namespace labels) refuses any baseline violation first, which is the intended second line.
 - The `media` LimitRange (`memory-defaults`) adds a default memory limit, so the memory limit rule never flags a missing limit in `media`. It does in the other namespaces.
 - Emergency removal: `kubectl delete validatingadmissionpolicybinding <name>`.
+
+## Image vulnerability scan, local task (2027-01-01)
+
+- `task scan:images` (`scripts/scan-images.sh`): Trivy on every image of the running pods (27 distinct, digests included), HIGH and CRITICAL with a fix, report only (exit code 1 only when an image cannot be scanned). Optional name filter: `task scan:images -- radarr`. Reads `.trivyignore.yaml`, checked with a throwaway ignore file: one accepted CVE id removed its rows from the report.
+- First read-only run: 3 CRITICAL and about 750 HIGH rows (one row per package and CVE). Five images clean (the three cert-manager images, `hubble-relay`, `operator-generic`). The worst is the OpenEBS provisioner 4.6.0 (2 CRITICAL, 281 HIGH, old Alpine base and the Go standard library). CoreDNS and the kube-* images come with Talos and Kubernetes, so they change with the upgrade (PRs #20 and #19). Not a gate on purpose: it would be red on day one.
+- Not checked: whether a newer tag fixes each finding, the findings without a fix (`--ignore-unfixed`), and the same scan in CI (no cluster, no warm cache).

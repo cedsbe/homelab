@@ -1,4 +1,6 @@
 # Accepted Trivy findings (task scan:iac fails on MEDIUM, HIGH and CRITICAL).
+# `task scan:images` reads this file too: accepted image vulnerabilities would go in a `vulnerabilities:`
+# list (id, optional purls, statement), none so far.
 # Every entry needs a reason. Review them when the context changes.
 misconfigurations:
   # --- Terraform: Azure state storage account and Key Vault ---
