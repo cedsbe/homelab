@@ -189,3 +189,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - `scripts/k8s-validate.sh` renders each app once and runs kubeconform up to 3 times when the output says `failed downloading schema` (raw.githubusercontent.com sometimes fails or throttles a runner: it hit PR #68 and PR #73, 9 schemas in one run). A real validation error is never retried. Tested with a fake kubeconform (flake, real error, permanent failure) and on the real apps (all valid, same counts, exit 0; a deliberately broken manifest still exits 201).
 - `.github/workflows/lint.yml`: the kubeconform schemas moved out of the big cache into their own small cache (restore at the start, `actions/cache/save` with `if: always()` after the hooks, a key per run), so a run that dies on a failed download keeps the schemas it did fetch.
 - Not checked in CI yet: the first runs on the new cache keys. If the flake keeps coming back, the next step is to vendor the few CRD schemas into the repo.
+
+## Radarr 7.2.0.11156 (2027-01-01)
+
+- Pre-releases are accepted for Radarr, like Sonarr v5: Renovate cannot tell them apart by tag (`7.2.0.11156` is a GitHub pre-release, the stable `7.1.2.11103` was skipped), so no version cap was added.
+- Config backed up first with `task backup:config APP=radarr` (12M, readable), then PR #6 merged. Argo CD rolled the Deployment out by itself (new pod Ready in under a minute, digest `fdb20f9f...` matching the registry digest I read before the merge), the app is Synced and Healthy, the log shows the database migrations ending at 245 without an error.
+- Not validated: the end-to-end movie test (still in the TODO), and a rollback (the database migrated forward, a downgrade means `task restore:config`).
