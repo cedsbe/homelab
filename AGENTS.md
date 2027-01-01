@@ -22,7 +22,7 @@ Single-node Talos Linux Kubernetes cluster on a Lenovo ThinkCentre M70q Gen 1 (i
 
 - Layout: `talos/`, `bootstrap/`, `kubernetes/{argocd,infra,apps}/`, `terraform/`, `docs/`.
 - **One rule for apps:** every folder `kubernetes/{infra,apps}/<group>/<app>/` with an `app.yaml` becomes an Argo CD app through the single ApplicationSet in `kubernetes/argocd/sets/applications.yaml`. Do not add one-off Application files.
-  - `app.yaml` has `namespace` and `autoSync` (both required).
+  - `app.yaml` has `namespace` and `autoSync` (both required). The Argo CD project comes from the folder (`infra` or `apps`, `kubernetes/argocd/projects/`): `apps` may only deploy into `media` and create no cluster-scoped resource, `infra` has an explicit list of namespaces and cluster-scoped kinds, and `default` is locked. A new cluster-scoped kind fails the sync until it is added to the project on purpose.
   - Own manifests: hand-written YAML plus `kustomization.yaml`. Use Kustomize sparingly. Do NOT use the bjw-s `app-template` chart (the owner wants the practice).
   - Third-party Helm charts: wrapper chart (`Chart.yaml` with a dependency, `Chart.lock`, `values.yaml` nested under the dependency name).
   - Plain-manifest folders always need a `kustomization.yaml`, otherwise `app.yaml` would be applied as a manifest.

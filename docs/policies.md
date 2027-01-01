@@ -9,7 +9,7 @@ Review of 2026-12-18. It comes from a read-only survey of the running cluster. N
 - **Pod security:** Talos applies PodSecurity `baseline` cluster-wide (seen when the `/dev/dri` hostPath was refused in `media`). Only three namespaces carry explicit labels: `intel-gpu-plugin` (privileged), `openebs` (privileged), `kubelet-serving-cert-approver` (restricted).
 - **Quotas:** no `ResourceQuota`, no `LimitRange`. The only admission policies are the two from the Gateway API CRDs.
 - **RBAC:** the only `cluster-admin` binding is the group `system:masters` (the temporary admin kubeconfig).
-- **Argo CD:** a single `default` project that allows any repo, any namespace and any cluster resource. The UI is a ClusterIP service, not exposed.
+- **Argo CD:** projects `infra` and `apps` (since 2027-01-01, see section B) and a locked `default` project. Before that there was a single `default` project that allowed any repo, any namespace and any cluster resource. The UI is a ClusterIP service, not exposed.
 - **Exposure:** two LoadBalancer IPs, `10.0.0.200` (Gateway, ports 80 and 443) and `10.0.0.205` (qBittorrent peer, 6881).
 - **Talos:** no ingress firewall in `talos/`.
 
@@ -24,7 +24,7 @@ Expected and fine: Cilium runs privileged with host access, the control plane an
 | 3 | All five media pods mount a ServiceAccount token they never use | Needless credential inside every pod |
 | 4 | PodSecurity relies on the Talos default, not on labels in the repo | The policy is invisible in Git and could change with a Talos upgrade |
 | 5 | No memory limits on Argo CD, Cilium and Hubble, no quota or LimitRange | One bad deploy can OOM the only node |
-| 6 | Argo CD `default` project allows everything | A bad or malicious commit can create any cluster resource |
+| 6 | ~~Argo CD `default` project allows everything~~ Fixed 2027-01-01 (PR #88) | A bad or malicious commit can create any cluster resource |
 | 7 | Talos API (50000), kubelet (10250) and the Kubernetes API (6443) are open to the whole LAN | Protected by mTLS only |
 | 8 | ~~Jellyfin has a writable root filesystem and no `runAsNonRoot`~~ Fixed 2026-12-23 (PR #54) | Did not follow the repo convention |
 | 9 | The cluster does not enforce the conventions in AGENTS.md | They hold only as long as every manifest is written correctly |
@@ -85,7 +85,7 @@ Talos ingress firewall (`NetworkDefaultActionConfig` and `NetworkRuleConfig`): b
 3. **Hardening:** `automountServiceAccountToken: false` on the media pods. Jellyfin: `runAsNonRoot`, read-only root filesystem with `emptyDir` for `/cache` and `/tmp`.
 4. **Resources:** memory limits for Argo CD, Cilium and Hubble in their Helm values, a `LimitRange` with a default memory limit and a `ResourceQuota` in `media`.
 5. **Admission policy as code** (first version written 2026-12-23 in `kubernetes/infra/system/policies/`: `pod-baseline` is the Kubernetes baseline standard as CEL rules, `homelab-conventions` is the AGENTS.md list, both `Warn` and `Audit` first, then `Deny` on 2027-01-01 (the `policy-test` namespace keeps `Warn` and `Audit` through its own `-test` bindings), tested with `task test:pod-policy`, see PLAN_TODO for the status): `ValidatingAdmissionPolicy` (built into Kubernetes, no extra component) for the conventions in AGENTS.md: `runAsNonRoot`, drop ALL, seccomp `RuntimeDefault`, memory limit, no `:latest`, no privileged, hostPath only from an allow-list. Started with `Warn` and `Audit`, then `Deny`. Kyverno only if mutation or image signature checks are needed later.
-6. **Argo CD:** AppProjects `infra` and `apps` with a fixed list of destination namespaces and allowed cluster resources, set by the ApplicationSet. Lock the `default` project (no destinations). `anonymous.enabled` is off (checked 2026-12-23: not set in `argocd-cm`, an unauthenticated `GET /api/v1/applications` returns 401).
+6. **Argo CD:** AppProjects `infra` and `apps` with a fixed list of destination namespaces and allowed cluster resources, set by the ApplicationSet. Lock the `default` project (no destinations). Done 2027-01-01 (PR #88, `kubernetes/argocd/projects/`). `anonymous.enabled` is off (checked 2026-12-23: not set in `argocd-cm`, an unauthenticated `GET /api/v1/applications` returns 401).
 7. **Secrets at rest:** checked 2026-12-23: the Kubernetes API server runs with `--encryption-provider-config`, the file lists a `secretbox` provider for `secrets` and no `identity` fallback. Not checked: that existing Secrets were actually rewritten encrypted in etcd (it applies at write time, the cluster was built with it from the start).
 8. **Later:** Renovate `pinDigests`, image signature verification (cosign), Trivy Operator, Tetragon (already in the ideas list).
 

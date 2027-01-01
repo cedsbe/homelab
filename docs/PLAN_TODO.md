@@ -17,7 +17,6 @@ Review, findings and proposals are in [policies.md](policies.md) (survey of 2026
 - [ ] Network policies for the other namespaces: `intel-gpu-plugin`, `openebs`, `kubelet-serving-cert-approver`, `cert-manager` and `argocd` are done (see DONE). Still to do: `kube-system` last
 - [ ] `ValidatingAdmissionPolicy` for the conventions in AGENTS.md: `pod-baseline` and `homelab-conventions` are live on `Deny` and `Audit` (see DONE), `task test:pod-policy` passes. Still to do:
   - [ ] Policies for the workload kinds (Deployment, StatefulSet, CronJob), so a bad manifest fails at `kubectl apply` or at the Argo CD sync and not later as a ReplicaSet event
-- [ ] Argo CD projects `infra` and `apps`, lock the `default` project
 - [ ] Talos ingress firewall (last, lockout risk)
 - [ ] Stricter Kubernetes policy checks in the hooks: kube-linter or Kyverno rules for the repo conventions (drop ALL, memory limits, `runAsNonRoot`). Trivy skips LOW findings (CPU limits, uid below 10000) on purpose
 - [ ] Dependency vulnerability scanning, second step: a scheduled weekly GitHub workflow (report only, not a PR check: new CVEs appear without a commit). It has no cluster, so it lists the images by rendering the apps like `scripts/k8s-validate.sh`. The local `task scan:images` is done (see DONE). A repo-level scan (trivy fs, OSV-Scanner) would find nothing: there is no application code and the lock files carry no advisories
