@@ -2,6 +2,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: configarr
+  namespace: media
 spec:
   schedule: "30 4 * * *"
   timeZone: America/Toronto

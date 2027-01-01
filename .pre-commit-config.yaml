@@ -128,7 +128,7 @@ repos:
         stages: [pre-push, manual]
 
       - id: trivy-config
-        name: trivy misconfiguration scan (MEDIUM and above)
+        name: trivy misconfiguration scan (LOW and above)
         entry: mise exec -- task scan:iac
         language: system
         files: '^(terraform|kubernetes|bootstrap)/|^\.trivyignore\.yaml$'

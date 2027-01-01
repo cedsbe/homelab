@@ -216,9 +216,9 @@ tasks:
       - scripts/k8s-validate.sh
 
   scan:iac:
-    desc: Trivy misconfiguration scan of Terraform and Kubernetes manifests (MEDIUM, HIGH and CRITICAL fail)
+    desc: Trivy misconfiguration scan of Terraform and Kubernetes manifests (LOW, MEDIUM, HIGH and CRITICAL fail)
     cmds:
-      - trivy config --severity MEDIUM,HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore.yaml --skip-dirs '**/.terraform' --skip-dirs '**/charts' --skip-dirs .age --skip-dirs .mise .
+      - trivy config --severity LOW,MEDIUM,HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore.yaml --skip-dirs '**/.terraform' --skip-dirs '**/charts' --skip-dirs .age --skip-dirs .mise .
 
   scan:images:
     desc: "Trivy vulnerability scan of the images running in the cluster (report only, HIGH and CRITICAL with a fix). Usage: task scan:images [-- <name substring>]"
