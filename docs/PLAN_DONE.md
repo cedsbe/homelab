@@ -217,3 +217,11 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Rollout by hand in this order: `infra` and `apps` applied, PR merged (21 apps moved, all Synced and Healthy), `root-app.yaml` applied (root moved, `default` locked). Ending state: 22 apps Synced and Healthy, no condition on any app.
 - Tested live with two throwaway apps (deleted): an app in `default` is refused for its repo and its destination, an app in `apps` that contains a `PersistentVolume` fails its sync with "not permitted in project apps" before anything is applied.
 - Not checked: that Helm dependency repositories need no entry in `sourceRepos` beyond the fact that the syncs kept working, and the next Argo CD chart upgrade (a new cluster-scoped kind would need a line in `infra.yaml`).
+
+## Stricter checks in the hooks (2027-01-01)
+
+- Measured first, with copies of the Radarr Deployment that each lose one convention: the Trivy hook (MEDIUM and above) already caught `runAsNonRoot` (KSV-0012), `allowPrivilegeEscalation` (KSV-0001), seccomp (KSV-0104) and `:latest` or no tag (KSV-0013). It missed drop ALL (KSV-0003) and the memory limit (KSV-0018), both LOW. No new tool (kube-linter, Kyverno) was added: they overlap with Trivy for six conventions.
+- `task scan:iac` and the `trivy-config` hook now fail on LOW too. Accepted in `.trivyignore.yaml`, each with a statement: no CPU limits (KSV-0011), uid and gid 1000 (KSV-0020, KSV-0021), memory-only LimitRange and quota in `media` (KSV-0039, KSV-0040), locally redundant state storage (AZU-0058).
+- KSV-0110 (workload in the default namespace) was fixed instead of accepted: `namespace: media` added to the 19 Deployment, CronJob, Service, PVC and ConfigMap manifests of the media apps. The rendered output of the six apps differs only by those lines.
+- Checked: the scan passes on the repo, the drop-ALL and no-memory-limit copies are flagged and exit 1.
+- Not covered: the hooks only read manifests written in the repo, not the output of third-party Helm charts (the `Deny` policies cover those at the API server). Kyverno CLI on the CEL policies is an option after the workload-kind policies.
