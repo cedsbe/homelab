@@ -12,21 +12,24 @@ cilium:
     autoMount:
       enabled: false
     hostRoot: /sys/fs/cgroup
+  # CPU requests (2027-01-01), sized from `kubectl top`. No CPU limits on purpose (a limit throttles a pod on an
+  # idle node). The request gives the pod its CPU weight when the node is busy, so the CNI is not starved by a
+  # runaway app.
   # Memory requests and limits, set 2026-12-23 from `kubectl top`. The agent is the CNI, an OOM kill
   # there cuts the node's networking for a moment, so its limit is generous (observed 181Mi).
   resources:
-    requests: { memory: 256Mi }
+    requests: { cpu: 100m, memory: 256Mi }
     limits: { memory: 1Gi }
   initResources: # the agent's init containers, short-lived
     limits: { memory: 256Mi }
   operator:
     replicas: 1 # single node, a second replica cannot be scheduled
     resources:
-      requests: { memory: 64Mi }
+      requests: { cpu: 25m, memory: 64Mi }
       limits: { memory: 256Mi } # observed 46Mi
   envoy:
     resources:
-      requests: { memory: 64Mi }
+      requests: { cpu: 25m, memory: 64Mi }
       limits: { memory: 256Mi } # observed 25Mi
   l2announcements:
     enabled: true
@@ -39,15 +42,15 @@ cilium:
     relay:
       enabled: true
       resources:
-        requests: { memory: 32Mi }
+        requests: { cpu: 10m, memory: 32Mi }
         limits: { memory: 128Mi } # observed 13Mi
     ui:
       enabled: true
       frontend:
         resources:
-          requests: { memory: 32Mi }
+          requests: { cpu: 10m, memory: 32Mi }
           limits: { memory: 128Mi }
       backend:
         resources:
-          requests: { memory: 32Mi }
+          requests: { cpu: 10m, memory: 32Mi }
           limits: { memory: 256Mi } # 34Mi at rest, OOM killed 4 times at 128Mi while the UI streamed flows (2026-12-27)

@@ -7,17 +7,20 @@ argo-cd:
       server.insecure: true # the Gateway terminates TLS, the server speaks plain HTTP behind it
   # Memory requests and limits, set 2026-12-23 from `kubectl top` (an idle cluster with 18 apps),
   # roughly 3 to 6 times the observed use. Review after a few weeks of real use.
+  # CPU requests (2027-01-01), sized from `kubectl top` with room for a sync. No CPU limits on purpose: a limit
+  # throttles a pod on an idle node. The request gives the pod its CPU weight when the node is busy, so a
+  # runaway media app cannot starve Argo CD.
   controller:
     resources:
-      requests: { memory: 256Mi }
+      requests: { cpu: 100m, memory: 256Mi }
       limits: { memory: 1Gi } # observed 173Mi, grows with the number of apps and resources
   repoServer:
     resources:
-      requests: { memory: 128Mi }
+      requests: { cpu: 50m, memory: 128Mi }
       limits: { memory: 512Mi } # observed 46Mi, spikes when it renders a large Helm chart
   applicationSet:
     resources:
-      requests: { memory: 64Mi }
+      requests: { cpu: 10m, memory: 64Mi }
       limits: { memory: 256Mi } # observed 42Mi
   redisSecretInit:
     resources:
@@ -26,11 +29,11 @@ argo-cd:
     enabled: false # no SSO is configured (no dex.config), the pod only idled. Enable it with a policy when needed.
   redis:
     resources:
-      requests: { memory: 32Mi }
+      requests: { cpu: 10m, memory: 32Mi }
       limits: { memory: 128Mi } # observed 18Mi
   server:
     resources:
-      requests: { memory: 64Mi }
+      requests: { cpu: 25m, memory: 64Mi }
       limits: { memory: 256Mi } # observed 33Mi
     httproute:
       enabled: true
@@ -41,7 +44,7 @@ argo-cd:
       hostnames: [argocd.k8s.ghiot.ca]
   notifications:
     resources:
-      requests: { memory: 32Mi }
+      requests: { cpu: 10m, memory: 32Mi }
       limits: { memory: 128Mi } # observed 27Mi
     secret:
       create: false # argocd-notifications-secret is a SealedSecret in templates/ (key: slack-token)

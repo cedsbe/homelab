@@ -225,3 +225,9 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - KSV-0110 (workload in the default namespace) was fixed instead of accepted: `namespace: media` added to the 19 Deployment, CronJob, Service, PVC and ConfigMap manifests of the media apps. The rendered output of the six apps differs only by those lines.
 - Checked: the scan passes on the repo, the drop-ALL and no-memory-limit copies are flagged and exit 1.
 - Not covered: the hooks only read manifests written in the repo, not the output of third-party Helm charts (the `Deny` policies cover those at the API server). Kyverno CLI on the CEL policies is an option after the workload-kind policies.
+
+## CPU requests on Argo CD, Cilium and Hubble (2027-01-01)
+
+- Found while challenging the "no CPU limits" decision: the 6 Argo CD components, the Cilium agent, Envoy and operator, and the Hubble containers had no CPU request, so under contention a media app (which has requests) would have won CPU over the CNI. Requests added in the Helm values (Argo CD controller 100m, repo-server 50m, server 25m, the others 10m; Cilium agent 100m, Envoy and operator 25m, Hubble 10m each), sized from `kubectl top`, about 0.4 of the 15.95 CPUs allocatable.
+- Still no CPU limits, on purpose: a limit throttles a pod on a node that sits at a few percent CPU. The reason is now written in `.trivyignore.yaml` (the KSV-0011 statement said AGENTS.md asks for memory limits only, which AGENTS.md does not say).
+- Checked: both charts rendered before and after differ only by the CPU request lines. Not covered: the short Jobs (`argocd-redis-secret-init`, the Hubble certificate jobs, the chart has no key for them). No CPU contention was ever observed on this node, so this is a guard and not a fix for an observed problem.
