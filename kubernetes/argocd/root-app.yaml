@@ -4,11 +4,15 @@ metadata:
   name: root
   namespace: argocd
 spec:
-  project: default
+  project: infra
   source:
     repoURL: https://github.com/cedsbe/homelab.git
     targetRevision: main
-    path: kubernetes/argocd/sets
+    path: kubernetes/argocd
+    directory:
+      recurse: true
+      # this file is applied by hand (task bootstrap:cluster), the root app does not manage itself
+      exclude: root-app.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

@@ -29,6 +29,8 @@ tasks:
     dir: bootstrap
     cmds:
       - helmfile sync
+      # The projects first: the root app and the apps refer to them
+      - kubectl apply -f ../kubernetes/argocd/projects/
       - kubectl apply -f ../kubernetes/argocd/root-app.yaml
 
   talos:iso:

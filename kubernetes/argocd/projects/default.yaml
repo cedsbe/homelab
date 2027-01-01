@@ -1,0 +1,16 @@
+# The built-in project, locked: no repository, no destination, no cluster-scoped kind. Nothing can be
+# deployed with it, so an Application that forgets its project is refused instead of getting rights
+# to do anything. Argo CD creates this project at startup if it is missing; Prune=false and
+# Delete=false keep Git from removing it.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  description: Locked, use the infra or apps project
+  sourceRepos: []
+  destinations: []
+  clusterResourceWhitelist: []

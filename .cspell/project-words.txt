@@ -117,3 +117,4 @@ cfargotunnel
 secretkey
 sealedsecrets
 validatingadmissionpolicybinding
+appproject
