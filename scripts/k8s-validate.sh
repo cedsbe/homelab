@@ -96,6 +96,6 @@ for dir in kubernetes/infra/*/* kubernetes/apps/*/*; do
 done
 
 echo "== kubernetes/argocd"
-kubeconform_retry /dev/null kubernetes/argocd/root-app.yaml kubernetes/argocd/sets/applications.yaml
+kubeconform_retry /dev/null kubernetes/argocd/root-app.yaml kubernetes/argocd/sets/applications.yaml kubernetes/argocd/projects/*.yaml
 
 exit "${failed}"

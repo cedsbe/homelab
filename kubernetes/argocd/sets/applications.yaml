@@ -26,7 +26,8 @@ spec:
     metadata:
       name: "{{.path.basename}}"
     spec:
-      project: default
+      # infra or apps, from the folder: kubernetes/<infra|apps>/<group>/<app> (see kubernetes/argocd/projects)
+      project: "{{index .path.segments 1}}"
       source:
         repoURL: https://github.com/cedsbe/homelab.git
         targetRevision: main

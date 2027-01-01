@@ -1,0 +1,17 @@
+# Project of everything under kubernetes/apps/ (the media apps). The ApplicationSet picks it from the
+# folder name. It may deploy into `media` only and may not create any cluster-scoped resource, so a
+# bad commit in an app folder cannot touch the rest of the cluster. An app that needs a CRD, a
+# ClusterRole or its own namespace belongs in kubernetes/infra/ or needs a change here on purpose.
+# Emergency change without Git: kubectl -n argocd edit appproject apps
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  description: Applications (media stack)
+  sourceRepos:
+    - https://github.com/cedsbe/homelab.git
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: media }
+  clusterResourceWhitelist: []
