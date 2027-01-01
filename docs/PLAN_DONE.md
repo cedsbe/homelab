@@ -195,3 +195,12 @@ Finished work, newest topics first inside each section. Open work is in [PLAN_TO
 - Pre-releases are accepted for Radarr, like Sonarr v5: Renovate cannot tell them apart by tag (`7.2.0.11156` is a GitHub pre-release, the stable `7.1.2.11103` was skipped), so no version cap was added.
 - Config backed up first with `task backup:config APP=radarr` (12M, readable), then PR #6 merged. Argo CD rolled the Deployment out by itself (new pod Ready in under a minute, digest `fdb20f9f...` matching the registry digest I read before the merge), the app is Synced and Healthy, the log shows the database migrations ending at 245 without an error.
 - Not validated: the end-to-end movie test (still in the TODO), and a rollback (the database migrated forward, a downgrade means `task restore:config`).
+
+## Admission policies on Deny (2027-01-01)
+
+- Read-only check first: a server-side dry run of a copy of every live pod in `media`, `argocd`, `cert-manager` and `gateway` (18 pods) and of the Configarr CronJob template: no finding for `pod-baseline` or `homelab-conventions`. The Jellyfin `runAsNonRoot` finding was stale (the pod sets it, user 1000).
+- `pod-baseline` and `homelab-conventions` moved from `[Warn, Audit]` to `[Deny, Audit]` (PR #85). `policy-test` got its own `-test` bindings with `[Warn, Audit]`, so `task test:pod-policy` still reads the verdicts of its dry runs (all as expected after the change).
+- Checked live after the sync: bindings show `Deny,Audit`, good pods pass in `media` and `argocd`, a `:latest` image in `media` is refused by `homelab-conventions`, the same pod only warns in `policy-test`, all 22 apps Synced and Healthy.
+- Not separately proven: a `Deny` by `pod-baseline` itself. PodSecurity `restricted` (the namespace labels) refuses any baseline violation first, which is the intended second line.
+- The `media` LimitRange (`memory-defaults`) adds a default memory limit, so the memory limit rule never flags a missing limit in `media`. It does in the other namespaces.
+- Emergency removal: `kubectl delete validatingadmissionpolicybinding <name>`.
