@@ -33,7 +33,7 @@ Plan, numbers and open decisions: [media-quality.md](media-quality.md).
 - [ ] Confirm the TV size caps (assumed 15, 20 and 30 MB/min for WEB-1080p, 10, 12 and 20 for WEB-720p)
 - [ ] Confirm that an incoming peer connection reaches qBittorrent from the internet on port 6881 (the forward on the UDR7 exists, the Service answers on the LAN)
 - [ ] Jellyfin: tick hardware decoding for HEVC in the playback settings (done in the UI, not in Git)
-- [ ] Radarr: PR #6 (7.1.1, pre-release) is on hold. Wait for the stable 7.1.2.11103 image on `ghcr.io/home-operations/radarr`, merge the new Renovate PR after a Radarr backup, then close #6
+- [ ] Radarr: end-to-end movie test on 7.2.0.11156 (search, download, import with a hardlink), see DONE for the upgrade
 
 ## 3. Remote access and DNS
 
