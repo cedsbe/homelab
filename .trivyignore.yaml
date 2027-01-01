@@ -38,8 +38,9 @@ misconfigurations:
   # --- Kubernetes ---
   - id: KSV-0011
     statement: >-
-      No CPU limits on purpose (AGENTS.md asks for memory limits only). A CPU limit throttles a pod that has idle cores
-      to use, which hurts Jellyfin transcodes and the media apps on a single node. CPU requests are set.
+      No CPU limits on purpose. A CPU limit throttles a pod even when the node has idle cores, which slows Jellyfin and
+      the media apps on a single node that sits at a few percent CPU. Protection against a noisy neighbor comes from
+      CPU requests (the scheduling weight under contention), set on the media apps, Argo CD, Cilium and Hubble.
   - id: KSV-0020
     statement: >-
       The media apps run as uid 1000 (the image default for the home-operations and Jellyfin images, and the owner of
