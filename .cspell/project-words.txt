@@ -116,3 +116,4 @@ hmac
 cfargotunnel
 secretkey
 sealedsecrets
+validatingadmissionpolicybinding

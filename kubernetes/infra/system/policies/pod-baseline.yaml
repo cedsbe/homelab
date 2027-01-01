@@ -145,12 +145,28 @@ metadata:
   name: pod-baseline
 spec:
   policyName: pod-baseline
-  # Warn and Audit only for now, PodSecurity still enforces. Move to [Deny] when the test script
-  # shows the same verdicts as PodSecurity, then the namespace labels become the second line.
+  # Deny, with PodSecurity (the namespace labels) as the second line. The test script showed the same
+  # verdicts as PodSecurity, and the live pods were clean on 2027-01-01.
+  # Emergency removal: kubectl delete validatingadmissionpolicybinding pod-baseline
+  validationActions: [Deny, Audit]
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [media, argocd, cert-manager, gateway]
+---
+# policy-test only warns, so scripts/test-pod-policy.sh can read the verdicts of its server-side dry runs.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: pod-baseline-test
+spec:
+  policyName: pod-baseline
   validationActions: [Warn, Audit]
   matchResources:
     namespaceSelector:
       matchExpressions:
         - key: kubernetes.io/metadata.name
           operator: In
-          values: [media, argocd, cert-manager, gateway, policy-test]
+          values: [policy-test]

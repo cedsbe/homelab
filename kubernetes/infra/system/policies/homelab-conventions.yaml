@@ -60,11 +60,28 @@ metadata:
   name: homelab-conventions
 spec:
   policyName: homelab-conventions
-  # Warn and Audit first, so the pods that break a rule show up without anything being blocked.
+  # Deny: a pod that breaks a rule is refused at creation (the ReplicaSet or Job shows the reason).
+  # The live pods and the CronJob template were clean on 2027-01-01.
+  # Emergency removal: kubectl delete validatingadmissionpolicybinding homelab-conventions
+  validationActions: [Deny, Audit]
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [media, argocd, cert-manager, gateway]
+---
+# policy-test only warns, so scripts/test-pod-policy.sh can read the verdicts of its server-side dry runs.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: homelab-conventions-test
+spec:
+  policyName: homelab-conventions
   validationActions: [Warn, Audit]
   matchResources:
     namespaceSelector:
       matchExpressions:
         - key: kubernetes.io/metadata.name
           operator: In
-          values: [media, argocd, cert-manager, gateway, policy-test]
+          values: [policy-test]
