@@ -218,6 +218,11 @@ tasks:
     cmds:
       - trivy config --severity MEDIUM,HIGH,CRITICAL --exit-code 1 --ignorefile .trivyignore.yaml --skip-dirs '**/.terraform' --skip-dirs '**/charts' --skip-dirs .age --skip-dirs .mise .
 
+  scan:images:
+    desc: "Trivy vulnerability scan of the images running in the cluster (report only, HIGH and CRITICAL with a fix). Usage: task scan:images [-- <name substring>]"
+    cmds:
+      - scripts/scan-images.sh {{.CLI_ARGS}}
+
   secrets:history:
     desc: Scan the whole git history for secrets with gitleaks
     cmds:

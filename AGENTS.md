@@ -40,6 +40,7 @@ Single-node Talos Linux Kubernetes cluster on a Lenovo ThinkCentre M70q Gen 1 (i
 - `task seal:value NAME=<secret> NAMESPACE=<ns> KEY=<key> OUT=<file>` asks for one secret value (hidden input) and writes a SealedSecret. Never ask for a secret value in chat, tell the owner to run this
 - `task hooks:install` installs the prek git hooks (once per clone, again after prek is bumped). `task lint` runs the fast hooks on all files, `task lint:all` adds the slow ones (terraform validate, kubeconform, trivy). Config: `.pre-commit-config.yaml`
 - CI (`.github/workflows/lint.yml`) runs the same hooks with `task lint:all`. Pin every action by SHA with a version comment. Never bypass the hooks (`--no-verify`). Fix the finding, or document an accepted one (`.trivyignore.yaml` with a statement, `.gitleaks.toml` allowlist)
+- `task scan:images [-- <name>]` scans the images running in the cluster with Trivy (HIGH and CRITICAL with a fix, report only). Accepted findings go in `.trivyignore.yaml` under `vulnerabilities:` with a statement
 - `task bootstrap:cluster` installs Gateway API CRDs, Cilium, Argo CD, then the root app
 - `task talos:upgrade NODE=<ip> IMAGE=<factory image>` (takes an etcd snapshot first)
 - Test a branch in Argo CD: `argocd app set <app> --revision <branch>`
